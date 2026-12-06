@@ -5,7 +5,7 @@ status: in-progress
 type: bug
 priority: high
 created_at: 2026-11-14T17:01:18Z
-updated_at: 2026-11-23T21:12:39Z
+updated_at: 2026-12-06T14:47:59Z
 ---
 
 Patch four affected lockfile packages and repair Renovate configuration and future update coverage.
@@ -65,3 +65,13 @@ memmap2 release.
 
 The post-merge dependency audit passed on main at 429d7969 in run
 45214241231. The superseded URL update in PR #1318 is closed.
+
+## December 5 lockfile maintenance CI failure
+
+PR #1327 passed Rust CI, Security Audit, and Release Dry Runs. Both
+Commit Policy setup and zizmor online auditing encountered access failures
+for the third-party alint action repository. CI now installs the same alint
+version from its attested PyPI wheel, pinned by SHA-256.
+
+- [ ] Verify Commit Policy, Docs Hygiene, and zizmor on the CI repair PR.
+- [ ] Verify all applicable checks on Renovate PR #1327 after rebasing onto the repair.
