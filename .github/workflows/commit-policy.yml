@@ -18,9 +18,10 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      - name: Install alint
+        run: bash .github/scripts/install-alint.sh
+
       - name: Validate accepted commit messages
-        uses: asamarts/alint@465e70c48ec13774c8cb3bb58856b58b71e3a93d  # v0.23.0
-        with:
-          version: "v0.22.1"
+        run: alint check --format github
         env:
           ALINT_BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
