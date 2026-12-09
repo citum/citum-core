@@ -5,7 +5,7 @@ status: in-progress
 type: bug
 priority: high
 created_at: 2026-11-14T17:01:18Z
-updated_at: 2026-12-09T15:01:10Z
+updated_at: 2026-12-09T16:08:01Z
 ---
 
 Patch four affected lockfile packages and repair Renovate configuration and future update coverage.
@@ -83,10 +83,16 @@ version from its attested PyPI wheel, pinned by SHA-256.
 - [x] Update yanked Serde packages in both lockfiles and pass their audits and dependency policy.
 - [x] Isolate Deno and require dashboard approval for the coupled Specta upgrade. Strict Renovate configuration validation passed.
 - [x] Verify the GB/T 7714 comparison and coverage audit with the pinned oracle. GB/T exact parity is 240/276, the existing baseline, and the published 0.84.1 binary regenerates the registered audit byte for byte.
-- [ ] Verify the regenerated Actions, lockfile maintenance, and routine Cargo PRs after the repair lands.
+- [x] Verify the regenerated Actions and lockfile maintenance PRs and Cargo grouping after merge. PRs #1330 and #1333 passed CI and merged. Renovate closed #1331, split Deno into a scheduled update, and listed Specta for dashboard approval.
 
 
 Local verification passed the full core-quality baseline check and `just pre-commit` (2,839 tests). The source-built CLI verified coverage freshness and GB/T exact parity.
 
 
 PR #1334 surfaced a release workflow test that still required an unlocked npm install. Updated the assertion for npm ci. All 48 Python tests and the hook regression tests passed.
+
+
+## Scripts dependency security fixes
+
+- [x] Combine the js-yaml 4.3.2 and fast-uri 3.1.9 fixes from Dependabot PRs #1335 and #1336 under an accepted commit.
+- [ ] Verify the replacement security PR and GitHub alerts after merge.
