@@ -5,7 +5,7 @@ status: in-progress
 type: bug
 priority: high
 created_at: 2026-11-14T17:01:18Z
-updated_at: 2026-12-09T14:34:51Z
+updated_at: 2026-12-09T15:01:10Z
 ---
 
 Patch four affected lockfile packages and repair Renovate configuration and future update coverage.
@@ -87,3 +87,6 @@ version from its attested PyPI wheel, pinned by SHA-256.
 
 
 Local verification passed the full core-quality baseline check and `just pre-commit` (2,839 tests). The source-built CLI verified coverage freshness and GB/T exact parity.
+
+
+PR #1334 surfaced a release workflow test that still required an unlocked npm install. Updated the assertion for npm ci. All 48 Python tests and the hook regression tests passed.
