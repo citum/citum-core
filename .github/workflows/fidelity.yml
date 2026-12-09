@@ -12,6 +12,8 @@ on:
       - "crates/citum-migrate/**"
       - "scripts/oracle*.js"
       - "scripts/report-core.js"
+      - "scripts/package.json"
+      - "scripts/package-lock.json"
       - "scripts/check-core-quality.js"
       - "scripts/check-core-quality.test.js"
       - "scripts/check-oracle-regression.js"
@@ -52,7 +54,7 @@ jobs:
             changed="$(git diff --name-only HEAD^ HEAD 2>/dev/null || git diff --name-only HEAD)"
           fi
 
-          broad="$(printf '%s\n' "$changed" | grep -E '^(crates/citum-engine/|crates/citum-migrate/|scripts/oracle.*\.js$|scripts/report-core\.js$|scripts/check-core-quality\.js$|scripts/check-oracle-regression\.js$|scripts/lib/|tests/)' || true)"
+          broad="$(printf '%s\n' "$changed" | grep -E '^(crates/citum-engine/|crates/citum-migrate/|scripts/oracle.*\.js$|scripts/report-core\.js$|scripts/package(-lock)?\.json$|scripts/check-core-quality\.js$|scripts/check-oracle-regression\.js$|scripts/lib/|tests/)' || true)"
           style_files="$(printf '%s\n' "$changed" | grep -E '^styles/(embedded/)?[^/]+\.yaml$' || true)"
 
           if [ -n "$style_files" ] && [ -z "$broad" ]; then
@@ -110,7 +112,7 @@ jobs:
           sccache --start-server
 
       - name: Install script dependencies
-        run: npm install --prefix scripts
+        run: npm ci --prefix scripts
 
       # Report integration tests resolve the default-feature Citum binary via
       # Cargo. Build before Node starts each test's timeout so cold caches do

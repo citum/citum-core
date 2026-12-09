@@ -71,7 +71,7 @@ jobs:
           sccache --start-server
 
       - name: Install Node dependencies
-        run: npm install --prefix scripts
+        run: npm ci --prefix scripts
 
       - name: Build documentation guides
         run: |

@@ -305,17 +305,18 @@ function resolveStyleLocale(stylePath) {
   }
 }
 
-// oracle.js's actual output also depends on helper modules and policy data
-// that are not captured by hashing the entry script. Keep these dependencies
-// explicit so a helper-only fix cannot silently reuse stale report results.
+// Oracle output also depends on helpers, policy data, and locked npm packages.
+// Include those inputs so changes invalidate cached report results.
 function oracleRuntimeDepsHash() {
   const oracleDivergencesPath = path.join(__dirname, 'lib', 'oracle-divergences.js');
   const citeprocBibliographyPath = path.join(__dirname, 'lib', 'citeproc-bibliography.js');
   const verificationPolicyPath = path.join(__dirname, 'report-data', 'verification-policy.yaml');
+  const packageLockPath = path.join(__dirname, 'package-lock.json');
   return hashContent(
     hashFile(oracleDivergencesPath) +
     hashFile(citeprocBibliographyPath) +
-    hashFile(verificationPolicyPath)
+    hashFile(verificationPolicyPath) +
+    hashFile(packageLockPath)
   );
 }
 
