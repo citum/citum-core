@@ -17,7 +17,7 @@ tracing.workspace = true
 csl-legacy = { workspace = true }
 citum-schema = { workspace = true }
 citum-engine = { workspace = true }
-deno_core = "0.413.0"
+deno_core = "0.414.0"
 tokio = { version = "1", features = ["rt-multi-thread", "time"] }
 indexmap = "2.13.0"
 roxmltree = "0.21"
