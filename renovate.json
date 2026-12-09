@@ -30,6 +30,21 @@
       "commitMessageExtra": ""
     },
     {
+      "matchManagers": ["cargo"],
+      "matchPackageNames": ["deno_core"],
+      "groupName": "Deno core",
+      "groupSlug": "deno-core",
+      "commitMessageTopic": "deno core"
+    },
+    {
+      "matchManagers": ["cargo"],
+      "matchPackageNames": ["specta", "specta-serde", "specta-typescript"],
+      "groupName": "Specta",
+      "groupSlug": "specta",
+      "commitMessageTopic": "specta",
+      "dependencyDashboardApproval": true
+    },
+    {
       "matchManagers": ["github-actions"],
       "groupName": "actions",
       "groupSlug": "actions",

@@ -253,7 +253,7 @@ jobs:
         id: coverage-audits
         continue-on-error: true
         run: |
-          npm install --prefix scripts
+          npm ci --prefix scripts
           cargo build --quiet --bin citum
 
           MANIFEST_ARGS=()
@@ -602,7 +602,7 @@ jobs:
 
       - name: Install JSR smoke-test dependencies
         run: |
-          npm install --prefix scripts
+          npm ci --prefix scripts
           npx --prefix scripts playwright install --with-deps chromium
 
       - name: Build JSR package

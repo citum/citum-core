@@ -5,7 +5,7 @@ status: in-progress
 type: bug
 priority: high
 created_at: 2026-11-14T17:01:18Z
-updated_at: 2026-12-06T14:47:59Z
+updated_at: 2026-12-09T14:34:51Z
 ---
 
 Patch four affected lockfile packages and repair Renovate configuration and future update coverage.
@@ -75,3 +75,15 @@ version from its attested PyPI wheel, pinned by SHA-256.
 
 - [ ] Verify Commit Policy, Docs Hygiene, and zizmor on the CI repair PR.
 - [ ] Verify all applicable checks on Renovate PR #1327 after rebasing onto the repair.
+
+
+## December 9 Renovate failures
+
+- [x] Pin the citeproc oracle and install scripts dependencies from a committed npm lockfile in CI.
+- [x] Update yanked Serde packages in both lockfiles and pass their audits and dependency policy.
+- [x] Isolate Deno and require dashboard approval for the coupled Specta upgrade. Strict Renovate configuration validation passed.
+- [x] Verify the GB/T 7714 comparison and coverage audit with the pinned oracle. GB/T exact parity is 240/276, the existing baseline, and the published 0.84.1 binary regenerates the registered audit byte for byte.
+- [ ] Verify the regenerated Actions, lockfile maintenance, and routine Cargo PRs after the repair lands.
+
+
+Local verification passed the full core-quality baseline check and `just pre-commit` (2,839 tests). The source-built CLI verified coverage freshness and GB/T exact parity.
