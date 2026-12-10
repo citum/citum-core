@@ -168,6 +168,7 @@ note. The `—` marker in the Tests column means no targeted test exists yet.
 | Spec | Status | Tests |
 |------|--------|-------|
 | [`DOCUMENT_INPUT_PARSER_BOUNDARY.md`](./DOCUMENT_INPUT_PARSER_BOUNDARY.md) — boundary between format parsers and shared processing pipeline | Active | `document.rs`, `io.rs` |
+| [`DIRECT_CSL_RENDERING.md`](./DIRECT_CSL_RENDERING.md) — render original CSL styles with the optional companion executable | Draft | — |
 | [`PANDOC_MARKDOWN_CITATIONS.md`](./PANDOC_MARKDOWN_CITATIONS.md) — Pandoc-style citation marker support for Markdown documents | Completed | `document.rs::markdown_documents` |
 | [`FIDELITY_RICH_INPUTS.md`](./FIDELITY_RICH_INPUTS.md) — fidelity pipeline support for relational benchmark inputs | Active | `document.rs`, `io.rs` |
 | [`FORWARD_COMPATIBILITY.md`](./FORWARD_COMPATIBILITY.md) — forward-compatibility guarantees across schema versions | Active | `forward_compatibility.rs` |
