@@ -750,6 +750,7 @@ mod tests {
             title: Some(Title::Single(format!("{family} Work"))),
             author: Some(Contributor::ContributorList(ContributorList(vec![
                 Contributor::StructuredName(StructuredName {
+                    short_name: None,
                     family: MultilingualString::Simple(family.to_string()),
                     given: MultilingualString::Simple("Alex".to_string()),
                     suffix: None,

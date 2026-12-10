@@ -5,7 +5,7 @@ SPDX-FileCopyrightText: © 2023-2026 Bruce D'Arcus and Citum contributors
 
 //! Name-formatting helpers for contributor rendering.
 
-use crate::values::{ProcHints, RenderOptions};
+use crate::values::{ProcHints, RenderContext, RenderOptions};
 use citum_schema::locale::{GeneralTerm, TermForm};
 use citum_schema::options::contributors::NameForm;
 use citum_schema::options::{
@@ -35,6 +35,7 @@ pub(crate) struct NameFormatContext<'a> {
     pub(crate) integral_name_state: Option<citum_schema::citation::IntegralNameState>,
     pub(crate) org_abbreviation_state: Option<citum_schema::citation::IntegralNameState>,
     pub(crate) use_integral_short_name: bool,
+    pub(crate) use_personal_short_name: bool,
     pub(crate) short_name_display: Option<citum_schema::options::ShortNameDisplay>,
     pub(crate) subsequent_form: Option<citum_schema::options::SubsequentNameForm>,
     /// Whether a name suffix's own trailing period is stripped before
@@ -451,6 +452,7 @@ pub(super) fn format_names_decorated_with_leading_substitute(
             options.mode,
             citum_schema::citation::CitationMode::Integral
         ),
+        use_personal_short_name: options.context == RenderContext::Citation,
         short_name_display: options
             .config
             .org_abbreviation_memory
@@ -1042,6 +1044,37 @@ fn resolve_given_part(
     }
 }
 
+/// Returns a usable personal citation name from the selected name variant.
+pub(crate) fn personal_short_name(name: &crate::reference::FlatName) -> Option<&str> {
+    name.short_name
+        .as_deref()
+        .map(str::trim)
+        .filter(|short| name.literal.is_none() && !short.is_empty())
+}
+
+/// Returns the short citation name, including a non-dropping particle when applicable.
+pub(crate) fn short_citation_name(
+    name: &crate::reference::FlatName,
+    use_personal_short_name: bool,
+) -> Cow<'_, str> {
+    if use_personal_short_name && let Some(short) = personal_short_name(name) {
+        return Cow::Borrowed(short);
+    }
+    if let Some(literal) = name.literal.as_deref() {
+        return Cow::Borrowed(literal);
+    }
+
+    let family = name.family.as_deref().unwrap_or("");
+    match name
+        .non_dropping_particle
+        .as_deref()
+        .filter(|part| !part.is_empty())
+    {
+        Some(particle) => Cow::Owned(format!("{particle} {family}")),
+        None => Cow::Borrowed(family),
+    }
+}
+
 /// Format a single name.
 pub(crate) fn format_single_name(
     name: &crate::reference::FlatName,
@@ -1077,32 +1110,30 @@ pub(crate) fn format_single_name(
     let inverted = is_inverted_name_order(index, ctx);
     let assembly_order = name_assembly_order(inverted, script_config, ctx);
 
-    // Determine effective form; integral name-memory overrides template form
-    // so first mentions render full name and subsequent mentions render short.
-    // Only applies when a memory config is active (subsequent_form is Some).
-    let effective_form = if ctx.use_integral_short_name && ctx.subsequent_form.is_some() {
-        match ctx.integral_name_state {
-            Some(citum_schema::citation::IntegralNameState::First) => &ContributorForm::Long,
-            Some(citum_schema::citation::IntegralNameState::Subsequent) => {
-                match ctx.subsequent_form {
-                    Some(citum_schema::options::SubsequentNameForm::FamilyOnly) => {
-                        &ContributorForm::FamilyOnly
-                    }
-                    _ => &ContributorForm::Short,
-                }
-            }
-            _ => {
-                if expand_given_names && matches!(form, ContributorForm::Short) {
-                    &ContributorForm::Long
-                } else {
-                    form
-                }
-            }
+    // Resolve name memory first so a later short form can still expand to disambiguate.
+    let remembered_form = match (
+        ctx.use_integral_short_name,
+        ctx.subsequent_form,
+        ctx.integral_name_state,
+    ) {
+        (true, Some(_), Some(citum_schema::citation::IntegralNameState::First)) => {
+            &ContributorForm::Long
         }
-    } else if expand_given_names && matches!(form, ContributorForm::Short) {
+        (
+            true,
+            Some(citum_schema::options::SubsequentNameForm::FamilyOnly),
+            Some(citum_schema::citation::IntegralNameState::Subsequent),
+        ) => &ContributorForm::FamilyOnly,
+        (true, Some(_), Some(citum_schema::citation::IntegralNameState::Subsequent)) => {
+            &ContributorForm::Short
+        }
+        _ => form,
+    };
+    let effective_form = if expand_given_names && matches!(remembered_form, ContributorForm::Short)
+    {
         &ContributorForm::Long
     } else {
-        form
+        remembered_form
     };
 
     match effective_form {
@@ -1111,16 +1142,7 @@ pub(crate) fn format_single_name(
             family.to_string()
         }
         ContributorForm::Short => {
-            // Short form usually just family name, but includes non-dropping particle
-            // e.g. "van Beethoven" (unless demoted? CSL spec says demote only affects sorting/display of full names mostly?)
-            // Spec: "demote-non-dropping-particle ... This attribute does not affect ... the short form"
-            // So for short form, we keep ndp with family.
-
-            if ndp.is_empty() {
-                family.to_string()
-            } else {
-                format!("{ndp} {family}")
-            }
+            short_citation_name(name, ctx.use_personal_short_name).into_owned()
         }
         ContributorForm::Long | ContributorForm::Verb | ContributorForm::VerbShort => {
             // Determine parts based on demotion

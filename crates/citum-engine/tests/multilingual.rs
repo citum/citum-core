@@ -395,6 +395,7 @@ fn given_gb_t_numeric_style_when_bare_entry_has_no_trailing_field_then_terminal_
         r#type: MonographType::Book,
         title: Some(Title::Single("A Brief History of Time".to_string())),
         author: Some(Contributor::StructuredName(StructuredName {
+            short_name: None,
             family: MultilingualString::Simple("Hawking".to_string()),
             given: MultilingualString::Simple("Stephen".to_string()),
             suffix: None,

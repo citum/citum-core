@@ -82,8 +82,13 @@ pub struct SimpleName {
 #[cfg_attr(feature = "bindings", derive(Type))]
 #[serde(rename_all = "kebab-case")]
 pub struct StructuredName {
+    /// The contributor's given name.
     pub given: MultilingualString,
+    /// The contributor's family name.
     pub family: MultilingualString,
+    /// Optional name to render in short-form citations.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub short_name: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub suffix: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -108,6 +113,7 @@ impl Contributor {
             }],
             Contributor::StructuredName(n) => vec![FlatName {
                 given: Some(n.given.to_string()),
+                short_name: n.short_name.clone(),
                 family: Some(n.family.to_string()),
                 suffix: n.suffix.clone(),
                 dropping_particle: n.dropping_particle.clone(),
@@ -116,6 +122,7 @@ impl Contributor {
             }],
             Contributor::Multilingual(m) => vec![FlatName {
                 given: Some(m.original.given.to_string()),
+                short_name: m.original.short_name.clone(),
                 family: Some(m.original.family.to_string()),
                 suffix: m.original.suffix.clone(),
                 dropping_particle: m.original.dropping_particle.clone(),
@@ -153,6 +160,7 @@ pub struct FlatName {
     pub dropping_particle: Option<String>,
     pub non_dropping_particle: Option<String>,
     pub literal: Option<String>,
+    /// The short display name of the selected contributor variant.
     pub short_name: Option<String>,
     /// Original-script display form of a multilingual name (e.g. `华林甫`),
     /// carried alongside the selected transliteration so rendering can apply

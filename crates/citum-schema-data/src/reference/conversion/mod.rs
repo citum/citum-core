@@ -1149,6 +1149,7 @@ impl From<Vec<csl_legacy::csl_json::Name>> for Contributor {
                             (given_str.to_string(), n.suffix)
                         };
                         Contributor::StructuredName(StructuredName {
+                            short_name: None,
                             given: given.into(),
                             family: n.family.unwrap_or_default().into(),
                             suffix,

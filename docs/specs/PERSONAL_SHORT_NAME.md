@@ -1,6 +1,6 @@
 # Personal Short Name Specification
 
-**Status:** Draft
+**Status:** Active
 **Version:** 1.0
 **Date:** 2026-12-10
 **Related:** csl26-8jfa · [Contributor Short-Name](SHORT_NAME.md) · [Multilingual Sorting](MULTILINGUAL_SORTING.md)
@@ -38,21 +38,23 @@ falls back to the standard short form. Long citations and bibliography
 entries use the structured name. The existing bibliography sort policy can
 use `sort-as` with `options.sorting.multilingual: romanized`.
 
-Author–year disambiguation compares the visible short names and applies the
-style's existing strategy. Given-name expansion uses the structured name.
-The bibliography order determines year suffixes when the style enables
-them and names still collide. Same-author collapse and narrative name memory
-continue to identify contributors by their existing keys.
+Author–year disambiguation checks the visible short names in each citation
+mode and position. Given-name expansion uses the structured name, including
+on later narrative mentions. When the style enables year suffixes, each
+work receives a single suffix in bibliography order for any unresolved
+collisions across citation forms. Same-author collapse, repeated-author
+bibliography substitution, and narrative name memory identify people by
+their structured names.
 
 ## Acceptance Criteria
 
-- [ ] Native references round-trip with and without a personal short name.
-- [ ] Ásta renders in short citations and files between Abel and Avery while
+- [x] Native references round-trip with and without a personal short name.
+- [x] Ásta renders in short citations and files between Abel and Avery while
   the bibliography prints Ásta Kristjana Sveinsdóttir.
-- [ ] Two contributors citing as Ásta in the same year disambiguate according
+- [x] Two contributors citing as Ásta in the same year disambiguate according
   to the style and remain distinct in same-author collapse.
-- [ ] A substituted editor uses the same short-name rendering as an author.
+- [x] A substituted editor uses the same short-name rendering as an author.
 
 ## Changelog
 
-- 2026-12-10: Initial draft.
+- 2026-12-10: Specified and implemented native personal short names.

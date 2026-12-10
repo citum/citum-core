@@ -310,6 +310,7 @@ fn given_two_authors_with_same_surname_when_both_cited_integrally_then_each_gets
             title: Some(Title::Single("Book One".to_string())),
             author: Some(Contributor::StructuredName(
                 citum_schema::reference::StructuredName {
+                    short_name: None,
                     family: citum_schema::reference::MultilingualString::Simple(
                         "Smith".to_string(),
                     ),
@@ -331,6 +332,7 @@ fn given_two_authors_with_same_surname_when_both_cited_integrally_then_each_gets
             title: Some(Title::Single("Book Two".to_string())),
             author: Some(Contributor::StructuredName(
                 citum_schema::reference::StructuredName {
+                    short_name: None,
                     family: citum_schema::reference::MultilingualString::Simple(
                         "Smith".to_string(),
                     ),

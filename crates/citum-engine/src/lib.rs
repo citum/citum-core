@@ -69,6 +69,7 @@ SPDX-FileCopyrightText: © 2023-2026 Bruce D'Arcus and Citum contributors
 //!     title: Some(Title::Single("The Structure of Scientific Revolutions".to_string())),
 //!     author: Some(Contributor::ContributorList(ContributorList(vec![
 //!         Contributor::StructuredName(StructuredName {
+//!             short_name: None,
 //!             family: MultilingualString::Simple("Kuhn".to_string()),
 //!             given: MultilingualString::Simple("Thomas".to_string()),
 //!             suffix: None,
