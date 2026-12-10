@@ -79,6 +79,28 @@ Styles decide how a contributor role is labeled and where it appears. The data
 records the person's role; it does not hard-code wording such as `ed. by` or
 `intro. by`.
 
+### Short names in citations
+
+Use `short-name` on a structured personal name when a citation should use a
+name such as Ásta. Keep the full name in `given` and `family`. For a
+multilingual name, put `short-name` on the variant that uses it.
+
+```yaml
+author:
+  original:
+    given: Ásta Kristjana
+    family: Sveinsdóttir
+    short-name: Ásta
+  lang: is
+  sort-as: Asta
+```
+
+A citation that uses `form: short` can render `(Ásta 2012)` for a work issued
+in 2012. A bibliography that uses full, given-first names prints
+`Ásta Kristjana Sveinsdóttir`. To file this entry under A, use
+`options.sorting.multilingual: romanized` in the style so Citum reads the
+`sort-as` key. [Personal short names](../specs/PERSONAL_SHORT_NAME.md)
+
 ## Related works
 
 `container`, `original`, `reviewed`, and `event` are work relations. A relation
