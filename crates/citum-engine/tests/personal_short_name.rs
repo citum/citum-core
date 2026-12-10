@@ -1,6 +1,6 @@
 /*
 SPDX-License-Identifier: MIT OR Apache-2.0
-SPDX-FileCopyrightText: © 2026 Bruce D'Arcus and Citum contributors
+SPDX-FileCopyrightText: © 2023-2026 Bruce D'Arcus and Citum contributors
 */
 
 #![allow(missing_docs, clippy::unwrap_used, reason = "test assertions")]

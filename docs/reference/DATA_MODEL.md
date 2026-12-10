@@ -124,6 +124,17 @@ converted with only the shorthand fields set, it folds them into
 `contributors` so downstream code (the renderer, disambiguation, sorting) has
 one canonical list to read regardless of which shape the input used.
 
+`StructuredName.short_name` serializes as the optional `short-name` field.
+Each `MultilingualName` variant can supply its own value through
+`StructuredName`. Short-form citations use the selected variant's value
+when it contains text. Sorting reads the structured name or an explicit
+`sort-as` key, and author–year disambiguation compares the displayed short
+names. [Personal short-name specification](../specs/PERSONAL_SHORT_NAME.md)
+
+Rust callers constructing `StructuredName` with an exhaustive struct literal
+must supply `short_name`. Use `short_name: None` or
+`..Default::default()` when a name has no custom citation form.
+
 ## Dates, titles, rich text, forward compatibility
 
 - **Dates** — `DateValue` wraps an EDTF string (plus an optional `note`),

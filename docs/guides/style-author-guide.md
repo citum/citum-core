@@ -100,7 +100,12 @@ Two independent memory features track how author names are displayed across a do
 
 #### `integral-name-memory` (personal names)
 
-Tracks structured personal authors (given + family name). On first integral citation the full name is shown; on subsequent citations only the family name appears. Applies to `StructuredName` and `Multilingual` contributors — `SimpleName` (organisations) is excluded.
+Tracks personal authors with structured or multilingual names. The first
+integral citation shows the full name. Later integral citations use
+`subsequent-form`,
+which defaults to `short` and uses the contributor's `short-name` when
+supplied. Use `family-only` to show the family name. [Authoring personal short
+names](BIBLIOGRAPHY_DATA.md#short-names-in-citations)
 
 ```yaml
 options:
