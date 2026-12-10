@@ -69,7 +69,7 @@ note. The `—` marker in the Tests column means no targeted test exists yet.
 | Spec | Status | Tests |
 |------|--------|-------|
 | [`DISAMBIGUATION.md`](./DISAMBIGUATION.md) — collision-key model, strategy cascade, multilingual/group disambiguation, APA §8.15 reprint keying | Active | `citations.rs::disambiguation` |
-| [`PERSONAL_SHORT_NAME.md`](./PERSONAL_SHORT_NAME.md) — citation names for personal contributors | Draft | — |
+| [`PERSONAL_SHORT_NAME.md`](./PERSONAL_SHORT_NAME.md) — citation names for personal contributors | Active | `personal_short_name.rs` |
 | [`DATE_FALLBACK.md`](./DATE_FALLBACK.md) — options-only author and issued-date fallback policies | Active | `citum-engine::processor::rendering::tests::date_fallback_options`, `citum-schema-style::bdd_scope_cascade` |
 | [`DATE_SUBSTITUTE.md`](./DATE_SUBSTITUTE.md) — historical v1 identity-date policy | Superseded | Replaced by `DATE_FALLBACK.md` |
 | [`CITE_SITE_COMPOUND_GROUPING.md`](./CITE_SITE_COMPOUND_GROUPING.md) — cite-site compound grouping and position-aware overrides | Active | `citations.rs::sorting_and_grouping` |

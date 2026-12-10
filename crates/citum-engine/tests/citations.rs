@@ -2771,6 +2771,7 @@ citation:
         title: Some(Title::Single("Book A".to_string())),
         author: Some(citum_schema::reference::Contributor::StructuredName(
             citum_schema::reference::StructuredName {
+                short_name: None,
                 family: citum_schema::reference::MultilingualString::Simple("Smith".to_string()),
                 given: citum_schema::reference::MultilingualString::Simple("John".to_string()),
                 suffix: None,
@@ -2888,6 +2889,7 @@ citation:
         )),
         author: Some(citum_schema::reference::Contributor::StructuredName(
             citum_schema::reference::StructuredName {
+                short_name: None,
                 family: citum_schema::reference::MultilingualString::Simple("Garcia".to_string()),
                 given: citum_schema::reference::MultilingualString::Simple("Maria".to_string()),
                 suffix: None,
@@ -2906,6 +2908,7 @@ citation:
         )),
         author: Some(citum_schema::reference::Contributor::StructuredName(
             citum_schema::reference::StructuredName {
+                short_name: None,
                 family: citum_schema::reference::MultilingualString::Simple("Garcia".to_string()),
                 given: citum_schema::reference::MultilingualString::Simple("Maria".to_string()),
                 suffix: None,
@@ -2999,6 +3002,7 @@ citation:
         title: Some(Title::Single("测试".to_string())),
         author: Some(citum_schema::reference::Contributor::StructuredName(
             citum_schema::reference::StructuredName {
+                short_name: None,
                 family: citum_schema::reference::MultilingualString::Simple("Wang".to_string()),
                 given: citum_schema::reference::MultilingualString::Simple("Fang".to_string()),
                 suffix: None,

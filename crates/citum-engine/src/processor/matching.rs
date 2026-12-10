@@ -72,18 +72,24 @@ impl<'a> Matcher<'a> {
         Vec<crate::reference::FlatName>,
     ) {
         let substitute = self.get_substitute_config();
-        let prev_names = crate::values::contributor::substitute::effective_primary_names(
+        let mut prev_names = crate::values::contributor::substitute::effective_primary_names(
             prev,
             substitute.as_ref(),
             self.config,
             self.locale,
         );
-        let curr_names = crate::values::contributor::substitute::effective_primary_names(
+        let mut curr_names = crate::values::contributor::substitute::effective_primary_names(
             current,
             substitute.as_ref(),
             self.config,
             self.locale,
         );
+        // Personal short names change citation display without changing bibliography identity.
+        for name in prev_names.iter_mut().chain(&mut curr_names) {
+            if name.literal.is_none() {
+                name.short_name = None;
+            }
+        }
         (prev_names, curr_names)
     }
 

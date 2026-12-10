@@ -346,6 +346,7 @@ fn make_name_format_context<'a>(
         integral_name_state: None,
         org_abbreviation_state: None,
         use_integral_short_name: true,
+        use_personal_short_name: true,
         short_name_display: None,
         subsequent_form: None,
         strip_periods: false,

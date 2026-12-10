@@ -4006,10 +4006,19 @@
       "type": "object",
       "properties": {
         "given": {
+          "description": "The contributor's given name.",
           "$ref": "#/$defs/MultilingualString"
         },
         "family": {
+          "description": "The contributor's family name.",
           "$ref": "#/$defs/MultilingualString"
+        },
+        "short-name": {
+          "description": "Optional name to render in short-form citations.",
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "suffix": {
           "type": [

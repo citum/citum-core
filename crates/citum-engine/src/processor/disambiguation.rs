@@ -5,8 +5,11 @@ SPDX-FileCopyrightText: © 2023-2026 Bruce D'Arcus and Citum contributors
 
 use crate::reference::{Bibliography, Reference};
 use crate::values::ProcHints;
-use citum_schema::options::{Config, GivennameRule};
+use crate::values::contributor::names::{personal_short_name, short_citation_name};
+use citum_schema::citation::{CitationMode, Position};
+use citum_schema::options::{Config, GivennameRule, SubsequentNameForm};
 use citum_schema::reference::Title;
+use citum_schema::template::ContributorForm;
 use std::borrow::Cow;
 use std::collections::{HashMap, HashSet};
 use std::fmt::Write as _;
@@ -209,6 +212,8 @@ struct CachedReferenceData {
     author_key: String,
     group_key: String,
     names: Vec<crate::reference::FlatName>,
+    uses_visible_short_names: bool,
+    requires_year_suffix_across_forms: bool,
     title_key: Option<String>,
     /// Position of this reference in the bibliography's registry
     /// (`IndexMap`) order — the same order `ReferenceSorter` falls back to
@@ -216,6 +221,58 @@ struct CachedReferenceData {
     /// `sort_group_for_year_suffix` to mirror the renderer's tiebreak instead
     /// of an independently-computed title order. csl26-m8la.
     index: usize,
+}
+
+/// Name forms involved in a collision within a citation context.
+#[derive(Clone, Copy, Default)]
+struct CollisionForms {
+    short: bool,
+    structured: bool,
+    family_only: bool,
+}
+
+impl CollisionForms {
+    fn include(&mut self, other: Self) {
+        self.short |= other.short;
+        self.structured |= other.structured;
+        self.family_only |= other.family_only;
+    }
+}
+
+/// Merges overlapping collisions because every work has a single year suffix.
+#[derive(Default)]
+struct CitationCollisions {
+    parents: HashMap<usize, usize>,
+    forms: HashMap<usize, CollisionForms>,
+    seen: HashSet<usize>,
+    has_visible_alias: bool,
+}
+
+impl CitationCollisions {
+    fn root(&mut self, index: usize) -> usize {
+        let mut root = index;
+        while let Some(&parent) = self.parents.get(&root) {
+            root = parent;
+        }
+        if root != index {
+            self.parents.insert(index, root);
+        }
+        root
+    }
+
+    fn join(&mut self, first: usize, second: usize, forms: CollisionForms) {
+        let first = self.root(first);
+        let second = self.root(second);
+        let root = first.min(second);
+        if first != second {
+            let attached = first.max(second);
+            self.parents.insert(attached, root);
+            if let Some(previous) = self.forms.remove(&attached) {
+                self.forms.entry(root).or_default().include(previous);
+            }
+        }
+        self.forms.entry(root).or_default().include(forms);
+    }
 }
 
 impl<'a> Disambiguator<'a> {
@@ -457,7 +514,8 @@ impl<'a> Disambiguator<'a> {
         // reference, so those references would each form a singleton group
         // instead of colliding on year like a real shared author.
         let substitute = self.sort_config.effective_substitute();
-        refs.iter()
+        let mut cache: ReferenceCache<'_> = refs
+            .iter()
             .enumerate()
             .map(|(index, reference)| {
                 let locale = self.effective_locale_for_reference(reference);
@@ -526,12 +584,138 @@ impl<'a> Disambiguator<'a> {
                         author_key,
                         group_key,
                         names,
+                        uses_visible_short_names: false,
+                        requires_year_suffix_across_forms: false,
                         title_key,
                         index,
                     },
                 }
             })
-            .collect()
+            .collect();
+
+        if cache.iter().any(|cached| {
+            cached
+                .data
+                .names
+                .iter()
+                .any(|name| personal_short_name(name).is_some())
+        }) {
+            self.apply_visible_short_name_keys(&mut cache);
+        }
+
+        cache
+    }
+
+    /// Preserve collisions from each position and mode without changing author identity.
+    fn apply_visible_short_name_keys(&self, cache: &mut [CachedReference<'_>]) {
+        if matches!(
+            self.config.processing,
+            Some(citum_schema::options::Processing::Label(_))
+        ) {
+            return;
+        }
+
+        let mut collisions = CitationCollisions::default();
+        if let Some(spec) = self.citation_spec {
+            let positions = std::iter::once(None)
+                .chain(spec.subsequent.as_ref().map(|_| Some(Position::Subsequent)))
+                .chain(spec.ibid.as_ref().map(|_| Some(Position::Ibid)));
+            for position in positions {
+                let positioned = spec.resolve_for_position(position.as_ref());
+                for mode in [CitationMode::NonIntegral, CitationMode::Integral] {
+                    let effective = positioned.resolve_for_mode(&mode);
+                    let resolve_form = |reference: &Reference| {
+                        crate::sorting::primary_contributor_for_citation(&effective, reference)
+                            .map(|component| component.form)
+                    };
+                    self.record_citation_collisions(cache, &mut collisions, resolve_form);
+                    if mode == CitationMode::Integral
+                        && let Some(memory) = effective
+                            .options
+                            .as_ref()
+                            .and_then(|options| options.integral_name_memory.as_ref())
+                            .or(self.config.integral_name_memory.as_ref())
+                    {
+                        let subsequent_form = match memory.resolve().subsequent_form {
+                            SubsequentNameForm::Short => ContributorForm::Short,
+                            SubsequentNameForm::FamilyOnly => ContributorForm::FamilyOnly,
+                        };
+                        self.record_citation_collisions(cache, &mut collisions, |reference| {
+                            resolve_form(reference).map(|_| subsequent_form.clone())
+                        });
+                    }
+                }
+            }
+        } else {
+            self.record_citation_collisions(cache, &mut collisions, |_| {
+                Some(ContributorForm::Short)
+            });
+        }
+
+        if !collisions.has_visible_alias {
+            return;
+        }
+        for cached in cache {
+            if collisions.seen.contains(&cached.data.index) {
+                let root = collisions.root(cached.data.index);
+                let forms = collisions.forms.get(&root).copied().unwrap_or_default();
+                cached.data.group_key = format!("citation-name:{root}");
+                cached.data.uses_visible_short_names = forms.short;
+                cached.data.requires_year_suffix_across_forms =
+                    forms.family_only || (forms.short && forms.structured);
+            }
+        }
+    }
+
+    /// Record collisions only between references that share an effective citation context.
+    fn record_citation_collisions(
+        &self,
+        cache: &[CachedReference<'_>],
+        collisions: &mut CitationCollisions,
+        resolve_form: impl Fn(&Reference) -> Option<ContributorForm>,
+    ) {
+        let mut first_by_key = HashMap::<String, (usize, CollisionForms)>::new();
+        for cached in cache {
+            let Some(form) = resolve_form(cached.reference) else {
+                continue;
+            };
+            let data = &cached.data;
+            let short = form == ContributorForm::Short && !data.names.is_empty();
+            let key = if short {
+                collisions.has_visible_alias |= data
+                    .names
+                    .iter()
+                    .any(|name| personal_short_name(name).is_some());
+                let author_key = self.build_author_key(&data.names, true);
+                self.build_group_key(data.index, cached.reference, &author_key)
+            } else {
+                data.group_key.clone()
+            };
+            let forms = CollisionForms {
+                short,
+                structured: !short,
+                family_only: form == ContributorForm::FamilyOnly,
+            };
+            collisions.seen.insert(data.index);
+            match first_by_key.entry(key) {
+                std::collections::hash_map::Entry::Vacant(entry) => {
+                    entry.insert((data.index, forms));
+                }
+                std::collections::hash_map::Entry::Occupied(mut entry) => {
+                    let (first, seen) = entry.get_mut();
+                    collisions.join(
+                        *first,
+                        data.index,
+                        CollisionForms {
+                            short: forms.short || seen.short,
+                            structured: forms.structured || seen.structured,
+                            family_only: forms.family_only && seen.family_only,
+                        },
+                    );
+                    seen.include(forms);
+                }
+            }
+        }
     }
 
     fn build_author_slot_key(
@@ -541,7 +725,7 @@ impl<'a> Disambiguator<'a> {
         substitute: &citum_schema::options::Substitute,
         locale: &Locale,
     ) -> String {
-        let author_key = self.build_author_key(author_names);
+        let author_key = self.build_author_key(author_names, false);
         if !author_key.is_empty() {
             return author_key;
         }
@@ -683,6 +867,16 @@ impl<'a> Disambiguator<'a> {
 
         if self.select_label_mode_year_suffix(context) {
             return GroupHintAction::LabelYearSuffix;
+        }
+
+        // One suffix resolves collisions shared across incompatible name forms.
+        if context.flags.year_suffix
+            && context
+                .group
+                .iter()
+                .any(|reference| reference.data.requires_year_suffix_across_forms)
+        {
+            return GroupHintAction::FallbackYearSuffix;
         }
 
         if context.flags.by_cite_positional {
@@ -1030,6 +1224,7 @@ impl<'a> Disambiguator<'a> {
                 n,
                 primary_only,
                 full_positions,
+                reference.data.uses_visible_short_names,
             );
             buckets.entry(buf.clone()).or_default().push(*reference);
         }
@@ -1548,7 +1743,12 @@ impl<'a> Disambiguator<'a> {
             for reference in group {
                 let names = &reference.data.names;
                 buf.clear();
-                self.append_name_expansion_key(&mut buf, names, n);
+                self.append_name_expansion_key(
+                    &mut buf,
+                    names,
+                    n,
+                    reference.data.uses_visible_short_names,
+                );
                 if let Some(v) = partitions.get_mut(buf.as_str()) {
                     v.push(*reference);
                 } else {
@@ -1586,7 +1786,14 @@ impl<'a> Disambiguator<'a> {
         for reference in group {
             let names = &reference.data.names;
             buf.clear();
-            self.append_givenname_resolution_key(&mut buf, names, n, primary_only, level);
+            self.append_givenname_resolution_key(
+                &mut buf,
+                names,
+                n,
+                primary_only,
+                level,
+                reference.data.uses_visible_short_names,
+            );
             if !seen.insert(buf.clone()) {
                 return false;
             }
@@ -1610,7 +1817,11 @@ impl<'a> Disambiguator<'a> {
     }
 
     /// Generates a normalized author string used for grouping and et-al detection.
-    fn build_author_key(&self, names: &[crate::reference::FlatName]) -> String {
+    fn build_author_key(
+        &self,
+        names: &[crate::reference::FlatName],
+        uses_visible_short_names: bool,
+    ) -> String {
         let shorten = self
             .config
             .contributors
@@ -1625,7 +1836,13 @@ impl<'a> Disambiguator<'a> {
         if let Some(opts) = shorten
             && names.len() >= opts.min as usize
         {
-            self.append_lowercased_families(&mut key, names, opts.use_first as usize, ',');
+            self.append_lowercased_families(
+                &mut key,
+                names,
+                opts.use_first as usize,
+                ',',
+                uses_visible_short_names,
+            );
             if !key.is_empty() {
                 key.push(',');
             }
@@ -1633,7 +1850,13 @@ impl<'a> Disambiguator<'a> {
             return key;
         }
 
-        self.append_lowercased_families(&mut key, names, names.len(), ',');
+        self.append_lowercased_families(
+            &mut key,
+            names,
+            names.len(),
+            ',',
+            uses_visible_short_names,
+        );
         key
     }
 
@@ -1919,19 +2142,24 @@ impl<'a> Disambiguator<'a> {
         String::new()
     }
 
-    /// Appends a sequence of family names to the key buffer, lowercased.
+    /// Appends a sequence of lowercased names to the key buffer.
     fn append_lowercased_families(
         &self,
         key: &mut String,
         names: &[crate::reference::FlatName],
         take: usize,
         separator: char,
+        uses_visible_short_names: bool,
     ) {
         for (idx, name) in names.iter().take(take).enumerate() {
             if idx > 0 {
                 key.push(separator);
             }
-            Self::push_lowercased(key, name.family_or_literal());
+            if uses_visible_short_names {
+                Self::push_lowercased(key, &short_citation_name(name, true));
+            } else {
+                Self::push_lowercased(key, name.family_or_literal());
+            }
         }
     }
 
@@ -1941,8 +2169,9 @@ impl<'a> Disambiguator<'a> {
         key: &mut String,
         names: &[crate::reference::FlatName],
         n: usize,
+        uses_visible_short_names: bool,
     ) {
-        self.append_lowercased_families(key, names, n, '|');
+        self.append_lowercased_families(key, names, n, '|', uses_visible_short_names);
         if names.len() > n {
             if !key.is_empty() {
                 key.push('|');
@@ -1964,6 +2193,7 @@ impl<'a> Disambiguator<'a> {
         n: usize,
         primary_only: bool,
         level: GivennameLevel,
+        uses_visible_short_names: bool,
     ) {
         let initialize_with_hyphen = self
             .config
@@ -1973,6 +2203,10 @@ impl<'a> Disambiguator<'a> {
         for (idx, name) in names.iter().take(n).enumerate() {
             if idx > 0 {
                 key.push_str("||");
+            }
+            if uses_visible_short_names && primary_only && idx > 0 {
+                Self::append_optional_part(key, Some(&short_citation_name(name, true)));
+                continue;
             }
             Self::append_optional_part(key, name.family.as_deref());
             if primary_only && idx > 0 {
@@ -2014,6 +2248,7 @@ impl<'a> Disambiguator<'a> {
         n: usize,
         primary_only: bool,
         full_positions: &[bool],
+        uses_visible_short_names: bool,
     ) {
         let initialize_with_hyphen = self
             .config
@@ -2023,6 +2258,10 @@ impl<'a> Disambiguator<'a> {
         for (idx, name) in names.iter().take(n).enumerate() {
             if idx > 0 {
                 key.push_str("||");
+            }
+            if uses_visible_short_names && primary_only && idx > 0 {
+                Self::append_optional_part(key, Some(&short_citation_name(name, true)));
+                continue;
             }
             Self::append_optional_part(key, name.family.as_deref());
             if primary_only && idx > 0 {
@@ -2135,6 +2374,7 @@ mod tests {
             short_title: None,
             container: None,
             author: Some(Contributor::StructuredName(StructuredName {
+                short_name: None,
                 family: MultilingualString::Simple(family.to_string()),
                 given: MultilingualString::Simple(given.to_string()),
                 suffix: None,
@@ -2165,6 +2405,7 @@ mod tests {
             short_title: None,
             container: None,
             author: Some(Contributor::StructuredName(StructuredName {
+                short_name: None,
                 family: MultilingualString::Simple(family.to_string()),
                 given: MultilingualString::Simple(given.to_string()),
                 suffix: None,
@@ -2187,6 +2428,7 @@ mod tests {
             short_title: None,
             container: None,
             author: Some(Contributor::StructuredName(StructuredName {
+                short_name: None,
                 family: MultilingualString::Simple(family.to_string()),
                 given: MultilingualString::Simple(given.to_string()),
                 suffix: None,
@@ -2214,6 +2456,7 @@ mod tests {
                         .iter()
                         .map(|(family, given)| {
                             Contributor::StructuredName(StructuredName {
+                                short_name: None,
                                 family: MultilingualString::Simple((*family).to_string()),
                                 given: MultilingualString::Simple((*given).to_string()),
                                 suffix: None,
@@ -3138,6 +3381,7 @@ substitute:
             r#type: MonographType::Book,
             title: Some(Title::Single(title.to_string())),
             author: Some(Contributor::StructuredName(StructuredName {
+                short_name: None,
                 family: MultilingualString::Simple(family.to_string()),
                 given: MultilingualString::Simple(String::new()),
                 suffix: None,
@@ -3337,6 +3581,7 @@ substitute:
                 short_title: None,
                 container: None,
                 author: Some(Contributor::StructuredName(StructuredName {
+                    short_name: None,
                     family: MultilingualString::Simple("Smith".to_string()),
                     given: MultilingualString::Simple("Jordan".to_string()),
                     suffix: None,
@@ -3485,6 +3730,7 @@ substitute:
             r#type: MonographType::Book,
             title: Some(Title::Single(format!("Title {id}"))),
             author: Some(Contributor::StructuredName(StructuredName {
+                short_name: None,
                 family: MultilingualString::Simple(family.to_string()),
                 given: MultilingualString::Simple(String::new()),
                 suffix: None,
@@ -3671,6 +3917,7 @@ date-fallback:
             r#type: MonographType::Book,
             title: Some(Title::Single(format!("Title {id}"))),
             author: Some(Contributor::StructuredName(StructuredName {
+                short_name: None,
                 family: MultilingualString::Simple(family.to_string()),
                 given: MultilingualString::Simple(String::new()),
                 suffix: None,
@@ -3907,6 +4154,7 @@ date-fallback:
             r#type: MonographType::Book,
             title: Some(Title::Single(format!("Title {id}"))),
             author: Some(Contributor::StructuredName(StructuredName {
+                short_name: None,
                 family: MultilingualString::Simple(family.to_string()),
                 given: MultilingualString::Simple(String::new()),
                 suffix: None,
@@ -3986,6 +4234,7 @@ date-fallback:
             r#type: MonographType::Book,
             title: Some(Title::Single("Title copyright-ref".to_string())),
             author: Some(Contributor::StructuredName(StructuredName {
+                short_name: None,
                 family: MultilingualString::Simple("Smith".to_string()),
                 given: MultilingualString::Simple(String::new()),
                 suffix: None,
@@ -4001,6 +4250,7 @@ date-fallback:
             r#type: MonographType::Book,
             title: Some(Title::Single("Title printing-ref".to_string())),
             author: Some(Contributor::StructuredName(StructuredName {
+                short_name: None,
                 family: MultilingualString::Simple("Smith".to_string()),
                 given: MultilingualString::Simple(String::new()),
                 suffix: None,

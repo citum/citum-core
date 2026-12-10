@@ -18,9 +18,9 @@ author:
   short-name: WHO
 ```
 
-`short-name` is valid only on `SimpleName` (organizational, institutional, or literal names).
-It has no meaning on `StructuredName` — personal name abbreviation is handled by name
-formatting options (`initialize-with`, `ContributorForm::Short`).
+This organization abbreviation behavior applies to `SimpleName` (organizational,
+institutional, or literal names). See [Personal Short Name](PERSONAL_SHORT_NAME.md)
+for the short citation form on `StructuredName`.
 
 ## Rendering Semantics
 
@@ -65,6 +65,5 @@ strings. `short-name` is an input-level field on the reference data. They are in
 
 ## Non-Goals
 
-- `short-name` on `StructuredName` (personal names): not in scope; use `initialize-with`.
 - Per-language `short-name` variants: not in scope; `short-name` is a plain string.
 - Fuzzy or partial matching: the engine uses the short name verbatim.

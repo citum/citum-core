@@ -33,6 +33,7 @@ fn make_ref(id: &str, family: &str, given: &str, year: i32) -> Reference {
         r#type: MonographType::Book,
         title: Some(Title::Single(format!("Title {id}"))),
         author: Some(Contributor::StructuredName(StructuredName {
+            short_name: None,
             family: MultilingualString::Simple(family.to_string()),
             given: MultilingualString::Simple(given.to_string()),
             suffix: None,

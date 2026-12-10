@@ -724,6 +724,7 @@ mod tests {
 
     fn structured_contributor(family: &str, given: &str) -> Contributor {
         Contributor::StructuredName(StructuredName {
+            short_name: None,
             family: MultilingualString::Simple(family.to_string()),
             given: MultilingualString::Simple(given.to_string()),
             suffix: None,

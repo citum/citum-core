@@ -376,6 +376,7 @@ fn make_ref_with_title(id: &str, family: &str, given: &str, year: i32, title: &s
         short_title: None,
         container: None,
         author: Some(Contributor::StructuredName(StructuredName {
+            short_name: None,
             family: MultilingualString::Simple(family.to_string()),
             given: MultilingualString::Simple(given.to_string()),
             suffix: None,
@@ -451,6 +452,7 @@ fn make_grouped_bibliography(n: usize, num_groups: usize) -> Bibliography {
                 r#type: MonographType::Book,
                 title: Some(Title::Single(format!("Benchmark Title {i:04}"))),
                 author: Some(Contributor::StructuredName(StructuredName {
+                    short_name: None,
                     family: MultilingualString::Simple(family.to_string()),
                     given: MultilingualString::Simple(given.to_string()),
                     suffix: None,
@@ -535,6 +537,7 @@ where
         .zip(givens)
         .map(|(family, given)| {
             Contributor::StructuredName(StructuredName {
+                short_name: None,
                 family: MultilingualString::Simple(family.to_string()),
                 given: MultilingualString::Simple(given.to_string()),
                 suffix: None,

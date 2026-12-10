@@ -941,6 +941,7 @@ fn contributor_from_person(p: &biblatex_crate::Person) -> Contributor {
         });
     }
     Contributor::StructuredName(StructuredName {
+        short_name: None,
         given: p.given_name.clone().into(),
         family: p.name.clone().into(),
         suffix: if p.suffix.is_empty() {
@@ -1119,6 +1120,7 @@ mod tests {
         assert_eq!(
             monograph.translator,
             Some(Contributor::StructuredName(StructuredName {
+                short_name: None,
                 given: "Jane".into(),
                 family: "Doe".into(),
                 suffix: None,
@@ -1415,6 +1417,7 @@ mod tests {
         assert_eq!(
             converted.editor(),
             Some(Contributor::StructuredName(StructuredName {
+                short_name: None,
                 given: "John".into(),
                 family: "Doe".into(),
                 suffix: None,
