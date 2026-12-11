@@ -5,7 +5,7 @@ status: in-progress
 type: bug
 priority: high
 created_at: 2026-11-14T17:01:18Z
-updated_at: 2026-12-09T16:08:01Z
+updated_at: 2026-12-11T13:10:27Z
 ---
 
 Patch four affected lockfile packages and repair Renovate configuration and future update coverage.
@@ -96,3 +96,9 @@ PR #1334 surfaced a release workflow test that still required an unlocked npm in
 
 - [x] Combine the js-yaml 4.3.2 and fast-uri 3.1.9 fixes from Dependabot PRs #1335 and #1336 under an accepted commit.
 - [ ] Verify the replacement security PR and GitHub alerts after merge.
+
+## Renovate PR body summaries
+
+- [x] Add package files and references to routine dependency PR tables.
+- [x] Generate a Cargo lockfile summary in Renovate PR bodies and replay PR #1338.
+- [ ] After merge, verify a hosted Renovate lockfile PR shows one current summary and retains the rebase checkbox.

@@ -23,3 +23,6 @@ jobs:
 
       - name: Validate Renovate configuration
         run: npx --yes --package renovate@44.239.1 -- renovate-config-validator --strict --no-global renovate.json
+
+      - name: Test Cargo lockfile summaries
+        run: python3 -m unittest discover -s scripts -p test_renovate_lockfile_summary.py
