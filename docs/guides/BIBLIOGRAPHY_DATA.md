@@ -86,13 +86,18 @@ name such as Ásta. Keep the full name in `given` and `family`. For a
 multilingual name, put `short-name` on the variant that uses it.
 
 ```yaml
-author:
-  original:
-    given: Ásta Kristjana
-    family: Sveinsdóttir
-    short-name: Ásta
-  lang: is
-  sort-as: Asta
+references:
+  - id: asta
+    class: monograph
+    type: book
+    author:
+      original:
+        given: Ásta Kristjana
+        family: Sveinsdóttir
+        short-name: Ásta
+      lang: is
+      sort-as: Asta
+    issued: "2012"
 ```
 
 A citation that uses `form: short` can render `(Ásta 2012)` for a work issued

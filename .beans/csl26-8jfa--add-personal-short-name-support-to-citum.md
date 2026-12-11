@@ -5,7 +5,7 @@ status: in-progress
 type: feature
 priority: normal
 created_at: 2026-12-10T14:30:05Z
-updated_at: 2026-12-10T15:09:01Z
+updated_at: 2026-12-11T13:23:53Z
 ---
 
 Spec: docs/specs/PERSONAL_SHORT_NAME.md
@@ -15,3 +15,5 @@ Use the citation name requested in the [CSL discussion](https://discourse.citati
 - [x] Specify the native data and rendering contract.
 - [x] Implement personal short-name rendering and disambiguation.
 - [x] Verify behavior, regenerate schemas, and run the Rust gate.
+
+The bibliography guide uses the existing Ásta test fixture as a complete bibliography. All schema-documentation tests pass with the corrected example.
