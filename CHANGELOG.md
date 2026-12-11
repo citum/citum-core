@@ -5,6 +5,55 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.85.0] - 2026-12-11
+
+### Bug Fixes
+
+**ci**
+
+- Pin alint installation ([`fa06b99`](https://github.com/citum/citum-core/commit/fa06b99f41460a6ecc88dfe320b47e3ffeb40338))
+
+- Restore routine renovate updates ([`d897dd3`](https://github.com/citum/citum-core/commit/d897dd352fbce12e945589596ef6484fbef92f9c))
+
+
+**security**
+
+- Patch scripts dependencies ([`19d1b15`](https://github.com/citum/citum-core/commit/19d1b15eadf85710c95cc27fc4063171385a9045))
+
+
+**tooling**
+
+- Summarize renovate updates ([`116a8e8`](https://github.com/citum/citum-core/commit/116a8e8021f86a5f049ce837c7ed19a3ca0351af))
+
+
+
+### Documentation
+
+**schema**
+
+- Specify personal short names ([`55699ec`](https://github.com/citum/citum-core/commit/55699ec508fa6a3da55ce668c91202c06707d3f8))
+
+- Explain personal short names ([`e9830de`](https://github.com/citum/citum-core/commit/e9830de7b40832451695c62df5b9dff3d8511f88))
+
+- Complete short-name example ([`de5d272`](https://github.com/citum/citum-core/commit/de5d2728ce3da1f5284673ff9a928f74024acbf4))
+
+
+
+### Features
+
+**engine**
+
+- Render personal short names ([`ec1543f`](https://github.com/citum/citum-core/commit/ec1543f5ccc1192666362bcee1cbc2b94019c1c0))
+
+
+
+### Testing
+
+**ci**
+
+- Require the locked release install ([`de693e6`](https://github.com/citum/citum-core/commit/de693e665d16e03b1a9a24a5cedade1723563048))
+
+
 ## [0.84.1] - 2026-11-23
 
 ### Bug Fixes
