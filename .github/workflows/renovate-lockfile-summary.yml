@@ -1,0 +1,34 @@
+name: Renovate Lockfile Summary
+
+on:
+  # The script comes from the trusted base branch. PR lockfiles are read as data through the API.
+  pull_request_target: # zizmor: ignore[dangerous-triggers]
+    branches: [main]
+    types: [opened, reopened, synchronize, edited]
+
+permissions: {}
+
+concurrency:
+  group: renovate-lockfile-summary-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  summarize:
+    if: >-
+      github.event.pull_request.user.login == 'renovate[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      (github.event.pull_request.head.ref == 'renovate/lock-file-maintenance' ||
+       startsWith(github.event.pull_request.head.ref, 'renovate/lock-file-maintenance-'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Update Cargo lockfile summary
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/renovate_lockfile_summary.py

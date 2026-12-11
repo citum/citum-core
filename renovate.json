@@ -14,6 +14,7 @@
   "commitMessageAction": "update",
   "commitBody": "Update dependencies and lock files managed by Renovate.",
   "commitBodyTable": false,
+  "prBodyColumns": ["Package", "Type", "Update", "Change", "Pending", "Package file", "References"],
   "vulnerabilityAlerts": {
     "enabled": true,
     "labels": ["security"],
