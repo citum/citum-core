@@ -151,10 +151,10 @@ jobs:
             --current-version "$CURRENT" \
             --github-output "$GITHUB_OUTPUT"
 
-      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca  # stable
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1  # stable
 
       - name: Install tools
-        uses: taiki-e/install-action@9f78f439ff4ba5688fff80825994fe9316579347  # v2
+        uses: taiki-e/install-action@796b71f44efba433c90f3fb578eeb2fc2e0c364c  # v2
         with:
           tool: cargo-release,cargo-semver-checks,git-cliff
 
@@ -346,10 +346,10 @@ jobs:
           token: ${{ secrets.RELEASE_TOKEN }}
           # persist-credentials: true (default) — needed for git push tags
 
-      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca  # stable
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1  # stable
 
       - name: Install cargo-release
-        uses: taiki-e/install-action@9f78f439ff4ba5688fff80825994fe9316579347  # v2
+        uses: taiki-e/install-action@796b71f44efba433c90f3fb578eeb2fc2e0c364c  # v2
         with:
           tool: cargo-release
 
@@ -448,7 +448,7 @@ jobs:
             exit 1
           fi
 
-      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca  # stable
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1  # stable
         with:
           targets: ${{ matrix.target }}
 
@@ -462,7 +462,7 @@ jobs:
 
       - name: Install cross (when needed)
         if: matrix.use_cross == '1'
-        uses: taiki-e/install-action@9f78f439ff4ba5688fff80825994fe9316579347  # v2
+        uses: taiki-e/install-action@796b71f44efba433c90f3fb578eeb2fc2e0c364c  # v2
         with:
           tool: cross
 
@@ -546,7 +546,7 @@ jobs:
           persist-credentials: false
           ref: ${{ inputs.release_ref || github.ref }}
 
-      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca  # stable
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1  # stable
 
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0  # v2
         with:
@@ -579,7 +579,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca  # stable
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1  # stable
         with:
           targets: wasm32-unknown-unknown
 
@@ -596,7 +596,7 @@ jobs:
           key: publish-jsr
 
       - name: Install wasm-pack
-        uses: taiki-e/install-action@9f78f439ff4ba5688fff80825994fe9316579347  # v2
+        uses: taiki-e/install-action@796b71f44efba433c90f3fb578eeb2fc2e0c364c  # v2
         with:
           tool: wasm-pack
 
