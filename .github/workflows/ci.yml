@@ -155,7 +155,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca  # stable
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1  # stable
         with:
           targets: wasm32-unknown-unknown
 
@@ -172,7 +172,7 @@ jobs:
           key: release-dry-runs
 
       - name: Install wasm-pack
-        uses: taiki-e/install-action@9f78f439ff4ba5688fff80825994fe9316579347  # v2
+        uses: taiki-e/install-action@796b71f44efba433c90f3fb578eeb2fc2e0c364c  # v2
         with:
           tool: wasm-pack
 
@@ -248,7 +248,7 @@ jobs:
         run: git submodule update --init --depth 1 styles-legacy
 
       - name: Set up Rust
-        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca  # stable
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1  # stable
 
       - name: Set up Node
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38  # v6
@@ -277,7 +277,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca  # stable
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1  # stable
         with:
           targets: wasm32-unknown-unknown
 
@@ -286,7 +286,7 @@ jobs:
           key: benchmark-wasm
 
       - name: Install wasm-pack
-        uses: taiki-e/install-action@9f78f439ff4ba5688fff80825994fe9316579347  # v2
+        uses: taiki-e/install-action@796b71f44efba433c90f3fb578eeb2fc2e0c364c  # v2
         with:
           tool: wasm-pack
 
@@ -318,7 +318,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up Rust
-        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca  # stable
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1  # stable
         with:
           components: rustfmt, clippy
 
@@ -326,7 +326,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y mold
 
       - name: Install cargo-nextest
-        uses: taiki-e/install-action@9f78f439ff4ba5688fff80825994fe9316579347  # v2
+        uses: taiki-e/install-action@796b71f44efba433c90f3fb578eeb2fc2e0c364c  # v2
         with:
           tool: cargo-nextest
 
@@ -411,13 +411,13 @@ jobs:
           persist-credentials: false
 
       - name: Set up Rust
-        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca  # stable
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1  # stable
 
       - name: Set up nightly Rust for fuzzing
-        uses: dtolnay/rust-toolchain@6a52aad76a94a5fbc50d567bb5be24419801c1fb  # nightly
+        uses: dtolnay/rust-toolchain@433b34784f5b975f1a98afdfcd8723899f9db394  # nightly
 
       - name: Install security tools
-        uses: taiki-e/install-action@9f78f439ff4ba5688fff80825994fe9316579347  # v2
+        uses: taiki-e/install-action@796b71f44efba433c90f3fb578eeb2fc2e0c364c  # v2
         with:
           tool: cargo-audit,cargo-deny,cargo-fuzz
 
@@ -445,7 +445,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up Rust
-        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca  # stable
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1  # stable
 
       - name: Cache Rust dependencies
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0  # v2
@@ -454,7 +454,7 @@ jobs:
           cache-workspace-crates: true
 
       - name: Install cargo-semver-checks
-        uses: taiki-e/install-action@9f78f439ff4ba5688fff80825994fe9316579347  # v2
+        uses: taiki-e/install-action@796b71f44efba433c90f3fb578eeb2fc2e0c364c  # v2
         with:
           tool: cargo-semver-checks
 
