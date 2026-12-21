@@ -9,5 +9,5 @@ publish = false
 [workspace]
 
 [dependencies]
-citum-engine = "0.84"
+citum-engine = "0.85"
 serde_json = "1"
