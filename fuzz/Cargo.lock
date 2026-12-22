@@ -57,9 +57,9 @@ checksum = "3ded4057c258ba199e2d26386d3af3780957ecaee6c4ef4041c6b4b8b97c0b06"
 
 [[package]]
 name = "block-buffer"
-version = "0.12.2"
+version = "0.12.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b0f73270c90b44a606fe795a9343b4dcdde2ba004e100a2657480afc6c70dfd7"
+checksum = "43e7eabd7bc4da18c621ff9b7b3c6709f373bc4894616cdc37a72d4cf98b5e88"
 dependencies = [
  "hybrid-array",
 ]
@@ -72,9 +72,9 @@ checksum = "175812e0be2bccb6abe50bb8d566126198344f707e304f45c648fd8f2cc0365e"
 
 [[package]]
 name = "cc"
-version = "1.14.0"
+version = "1.15.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e2c83b047f9bcb5587644e37662f4d130495e397921920a78a9f7508bb9f9fc9"
+checksum = "6bcc41d6ea6a5a81790848dd0b869637a838ca83a3947105d9d9e415cb25f915"
 dependencies = [
  "find-msvc-tools",
  "jobserver",
@@ -128,7 +128,7 @@ dependencies = [
 
 [[package]]
 name = "citum-edtf"
-version = "0.84.1"
+version = "0.85.0"
 dependencies = [
  "serde",
  "winnow",
@@ -136,7 +136,7 @@ dependencies = [
 
 [[package]]
 name = "citum-engine"
-version = "0.84.1"
+version = "0.85.0"
 dependencies = [
  "citum-edtf",
  "citum-refs",
@@ -170,7 +170,7 @@ dependencies = [
 
 [[package]]
 name = "citum-refs"
-version = "0.84.1"
+version = "0.85.0"
 dependencies = [
  "biblatex",
  "ciborium",
@@ -186,7 +186,7 @@ dependencies = [
 
 [[package]]
 name = "citum-resolver-api"
-version = "0.84.1"
+version = "0.85.0"
 dependencies = [
  "serde_json",
  "thiserror",
@@ -194,7 +194,7 @@ dependencies = [
 
 [[package]]
 name = "citum-schema"
-version = "0.84.1"
+version = "0.85.0"
 dependencies = [
  "citum-schema-data",
  "citum-schema-style",
@@ -202,7 +202,7 @@ dependencies = [
 
 [[package]]
 name = "citum-schema-data"
-version = "0.84.1"
+version = "0.85.0"
 dependencies = [
  "citum-edtf",
  "csl-legacy",
@@ -215,7 +215,7 @@ dependencies = [
 
 [[package]]
 name = "citum-schema-style"
-version = "0.84.1"
+version = "0.85.0"
 dependencies = [
  "ciborium",
  "cid",
@@ -271,7 +271,7 @@ dependencies = [
 
 [[package]]
 name = "csl-legacy"
-version = "0.84.1"
+version = "0.85.0"
 dependencies = [
  "indexmap 2.15.0",
  "roxmltree",
@@ -481,9 +481,9 @@ dependencies = [
 
 [[package]]
 name = "icu_locale"
-version = "2.4.0"
+version = "2.4.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fe8fa57bcddc15cb921582ee5259c5b77da39f946f188ca5213fad24d9241236"
+checksum = "0493e48731671e9a251b8d5555e337c451088dfb08e179543e45bd28d6983d4d"
 dependencies = [
  "icu_collections",
  "icu_locale_core",
@@ -510,9 +510,9 @@ dependencies = [
 
 [[package]]
 name = "icu_locale_data"
-version = "2.4.0"
+version = "2.4.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a64014dac577a11d8d2cee48517c73c1984bd72ab11031e934269bd3cefb2ad9"
+checksum = "52956d2a1d20a9ce7777efbadbc199782dae77bac8638597fee58a4e50382f1d"
 
 [[package]]
 name = "icu_locale_fallback"
@@ -715,9 +715,9 @@ checksum = "20870f649af7073d53e38067b2a84312175d56ea15217e1b15bc83506ec50afb"
 
 [[package]]
 name = "libc"
-version = "0.2.191"
+version = "0.2.192"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "65cd87c9a6d60536580b316ad985726104730a5151c99845f2490428ef91240a"
+checksum = "8cccbe505377e09edd634cc071be482879f2a2c6e8503a71693da34dba924308"
 
 [[package]]
 name = "libfuzzer-sys"
@@ -985,9 +985,9 @@ checksum = "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba"
 
 [[package]]
 name = "smallvec"
-version = "1.16.6"
+version = "1.16.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3244542535d5de959d90ec55d1b5ff0fd2bb7b1310223907d5f11932847f7b59"
+checksum = "a45c9b37f353e2af7d6d19bee9af91fb0c46dec0cdf92fa014e882ee916cb56b"
 
 [[package]]
 name = "stable_deref_trait"
