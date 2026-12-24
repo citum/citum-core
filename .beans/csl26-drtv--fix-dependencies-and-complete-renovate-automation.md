@@ -5,7 +5,7 @@ status: in-progress
 type: bug
 priority: high
 created_at: 2026-11-14T17:01:18Z
-updated_at: 2026-12-24T19:12:47Z
+updated_at: 2026-12-24T19:26:29Z
 ---
 
 Patch four affected lockfile packages and repair Renovate configuration and future update coverage.
@@ -143,3 +143,8 @@ Keep Cargo pending a matched all-feature CI comparison.
   test modules intact to satisfy the remaining Clippy diagnostics.
 - [ ] Verify hosted checks for the shared fix.
 - [ ] Confirm both automated PRs refresh after the fix lands.
+
+
+PR #1351 passed Clippy and exposed a rustdoc failure in the legacy
+parser. Link model::Style explicitly to crate::model::Style. Workspace
+documentation with all features and just pre-commit both passed locally.
