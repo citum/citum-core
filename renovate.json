@@ -2,8 +2,10 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:recommended"],
   "enabledManagers": ["cargo", "github-actions"],
-  "schedule": ["before 6am on monday"],
-  "prConcurrentLimit": 5,
+  "prConcurrentLimit": 1,
+  "rebaseWhen": "behind-base-branch",
+  "updateNotScheduled": true,
+  "automerge": false,
   "osvVulnerabilityAlerts": true,
   "lockFileMaintenance": {
     "enabled": true,

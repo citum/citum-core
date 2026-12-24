@@ -5,7 +5,7 @@ status: in-progress
 type: bug
 priority: high
 created_at: 2026-11-14T17:01:18Z
-updated_at: 2026-12-11T13:10:27Z
+updated_at: 2026-12-24T16:55:25Z
 ---
 
 Patch four affected lockfile packages and repair Renovate configuration and future update coverage.
@@ -102,3 +102,33 @@ PR #1334 surfaced a release workflow test that still required an unlocked npm in
 - [x] Add package files and references to routine dependency PR tables.
 - [x] Generate a Cargo lockfile summary in Renovate PR bodies and replay PR #1338.
 - [ ] After merge, verify a hosted Renovate lockfile PR shows one current summary and retains the rebase checkbox.
+
+
+## Routine Renovate queue and build cost
+
+- [x] Limit routine work to one PR and inherited branch slot. Allow new
+  packages and Actions on any run, refresh stale branches, and keep manual
+  merging, daily lockfile maintenance, and immediate security updates.
+- [x] Validate with Renovate 44.239.1 on Node 24.15.0. Authenticated local
+  lookup found 334 dependencies across 30 files and seven candidate branches.
+  Exercised the pinned limit and package-rule functions for an empty and
+  occupied queue, security bypass, Deno isolation and Specta approval.
+  All nine lockfile summary tests passed.
+- [ ] After rollout, observe an in-place version bump, rebase onto main,
+  and the next routine PR after maintainer merge.
+
+On 2026-12-22, Rust CI job 157644538394 restored about 1.5 GB and took
+8m08s including 5m19s for optimized test compilation and 8s running tests.
+The main push job 157660135682 took 10m25s including 6m10s compiling tests.
+Fidelity job 157660002125 took 4m27s including about 27s restoring 2 GB,
+with 429 Rust cache hits and 38 misses. Its workload differs from Rust CI.
+V8 cleanup took 2–4s. Those logs do not isolate V8 compilation time.
+
+A local two-job, offline citum-edtf all-features test with incremental
+compilation off used an isolated source copy and Cargo timings. Cold runs
+took 17.62s with Cargo and 16.01s with sccache 0.23.0. Restoring a complete
+target tree took under 0.5s including tests in both cases. Adding one
+test took 2.26s and 2.07s respectively, including 0.20s linking each.
+An empty target with warm sccache took 11.11s (7 hits, 2 misses).
+Single samples on this crate cannot establish a workspace-wide speedup.
+Keep Cargo pending a matched all-feature CI comparison.
