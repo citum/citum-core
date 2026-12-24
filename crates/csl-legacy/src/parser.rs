@@ -6,7 +6,7 @@ SPDX-FileCopyrightText: © 2023-2026 Bruce D'Arcus and Citum contributors
 //! CSL 1.0 XML → [`model`](crate::model) parser.
 //!
 //! The entry point is [`crate::parser::parse_style()`], which accepts a [`roxmltree::Node`] rooted
-//! at `<style>` and returns a fully-populated [`model::Style`].
+//! at `<style>` and returns a fully-populated [`model::Style`](crate::model::Style).
 //!
 //! All helper functions follow the same pattern: they receive a node, extract
 //! attributes / children, and return a `Result<T, String>` where `Err` carries
