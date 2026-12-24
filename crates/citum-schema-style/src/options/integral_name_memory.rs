@@ -117,23 +117,6 @@ pub enum ShortNameDisplay {
     ShortThenBracketed,
 }
 
-#[cfg(test)]
-#[allow(clippy::unwrap_used, reason = "Panicking is acceptable in tests.")]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn captures_unknown_fields_for_forward_compat() {
-        let yaml = r#"
-scope: chapter
-future-key: true
-"#;
-        let cfg: IntegralNameMemoryConfig = serde_yaml::from_str(yaml).unwrap();
-        assert!(cfg.unknown_fields.contains_key("future-key"));
-        assert_eq!(cfg.scope, Some(IntegralNameScope::Chapter));
-    }
-}
-
 /// Integral-name-memory configuration with defaults resolved.
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
 pub struct ResolvedIntegralNameMemoryConfig {
@@ -206,4 +189,21 @@ pub struct ResolvedOrgAbbreviationMemoryConfig {
     pub contexts: IntegralNameContexts,
     /// How to display short names on first mention.
     pub short_name_display: ShortNameDisplay,
+}
+
+#[cfg(test)]
+#[allow(clippy::unwrap_used, reason = "Panicking is acceptable in tests.")]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn captures_unknown_fields_for_forward_compat() {
+        let yaml = r#"
+scope: chapter
+future-key: true
+"#;
+        let cfg: IntegralNameMemoryConfig = serde_yaml::from_str(yaml).unwrap();
+        assert!(cfg.unknown_fields.contains_key("future-key"));
+        assert_eq!(cfg.scope, Some(IntegralNameScope::Chapter));
+    }
 }

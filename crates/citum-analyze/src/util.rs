@@ -7,10 +7,7 @@ use std::borrow::Cow;
 
 /// Extracts the last path segment from a `/`-separated identifier.
 pub(crate) fn short_name_from_identifier(identifier: &str) -> Cow<'_, str> {
-    identifier
-        .rsplit('/')
-        .next()
-        .map_or_else(|| Cow::Borrowed(identifier), Cow::Borrowed)
+    Cow::Borrowed(identifier.rsplit('/').next().unwrap_or(identifier))
 }
 
 /// Truncates `s` to `max_len` chars, appending `...` if clipped.

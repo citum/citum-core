@@ -53,11 +53,14 @@ pub fn detect_fixup_family(config: &Config) -> Option<FixupFamily> {
 }
 
 /// Backward-compatible alias for the historical fixup family name.
-#[deprecated(note = "use FixupFamily instead; this type models fixup families, not taxonomy")]
+#[deprecated(
+    since = "0.25.1",
+    note = "use FixupFamily instead; this type models fixup families, not taxonomy"
+)]
 pub type StyleBase = FixupFamily;
 
 /// Backward-compatible wrapper for the historical fixup family detector.
-#[deprecated(note = "use detect_fixup_family instead")]
+#[deprecated(since = "0.25.1", note = "use detect_fixup_family instead")]
 #[allow(
     deprecated,
     reason = "compatibility shim must preserve the historical signature"
