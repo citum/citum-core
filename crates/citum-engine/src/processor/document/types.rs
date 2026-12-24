@@ -137,103 +137,6 @@ impl DocumentOrgAbbreviationOverride {
     }
 }
 
-#[cfg(test)]
-#[allow(clippy::unwrap_used, reason = "tests")]
-mod tests {
-    use super::DocumentIntegralNameOverride;
-    use citum_schema::options::IntegralNameMemoryConfig;
-
-    #[test]
-    fn test_document_integral_name_override_enabled_false_disables_block() {
-        let base = IntegralNameMemoryConfig::default();
-        let override_config = DocumentIntegralNameOverride {
-            enabled: Some(false),
-            ..Default::default()
-        };
-
-        assert!(override_config.apply_to(Some(&base)).is_none());
-    }
-
-    #[test]
-    fn test_document_bibliography_override_deserializes_label_mode() {
-        use super::DocumentBibliographyOverride;
-        use citum_schema::options::scoped::BibliographyLabelMode;
-
-        let parsed: DocumentBibliographyOverride =
-            serde_yaml::from_str("label-mode: numeric").unwrap();
-        assert_eq!(parsed.label_mode, Some(BibliographyLabelMode::Numeric));
-        assert!(parsed.repeated_author_rendering.is_none());
-        assert!(parsed.sort_partitioning.is_none());
-    }
-
-    #[test]
-    fn test_document_bibliography_override_deserializes_repeated_author() {
-        use super::DocumentBibliographyOverride;
-        use citum_schema::options::scoped::RepeatedAuthorRendering;
-
-        let parsed: DocumentBibliographyOverride =
-            serde_yaml::from_str("repeated-author-rendering: dash").unwrap();
-        assert_eq!(
-            parsed.repeated_author_rendering,
-            Some(RepeatedAuthorRendering::Dash)
-        );
-    }
-
-    #[test]
-    fn test_document_options_override_deserializes_locale_and_bibliography() {
-        use super::{DocumentBibliographyOverride, DocumentOptionsOverride};
-        use citum_schema::options::scoped::BibliographyLabelWrap;
-
-        let yaml = "locale: de-DE\nbibliography:\n  label-wrap: brackets\n";
-        let parsed: DocumentOptionsOverride = serde_yaml::from_str(yaml).unwrap();
-        assert_eq!(parsed.locale.as_deref(), Some("de-DE"));
-        assert_eq!(
-            parsed.bibliography,
-            Some(DocumentBibliographyOverride {
-                label_wrap: Some(BibliographyLabelWrap::Brackets),
-                ..Default::default()
-            })
-        );
-        assert!(parsed.integral_name_memory.is_none());
-    }
-
-    #[test]
-    fn test_document_options_override_empty_is_default() {
-        use super::DocumentOptionsOverride;
-
-        let parsed: DocumentOptionsOverride = serde_yaml::from_str("{}").unwrap();
-        assert_eq!(parsed, DocumentOptionsOverride::default());
-    }
-
-    #[test]
-    fn test_document_options_override_applies_punctuation_width() {
-        use super::DocumentOptionsOverride;
-        use citum_schema::Style;
-        use citum_schema::options::PunctuationWidth;
-
-        let parsed: DocumentOptionsOverride =
-            serde_yaml::from_str("multilingual:\n  punctuation-width: mixed\n").unwrap();
-        let mut style: Style = serde_yaml::from_str("info: { id: test, title: Test }").unwrap();
-        parsed.apply_bibliography_to(&mut style);
-        assert_eq!(
-            style
-                .options
-                .unwrap()
-                .multilingual
-                .unwrap()
-                .punctuation_width,
-            Some(PunctuationWidth::Mixed)
-        );
-    }
-
-    #[test]
-    fn test_document_options_override_unknown_field_errors() {
-        use super::DocumentOptionsOverride;
-
-        assert!(serde_yaml::from_str::<DocumentOptionsOverride>("unknown-field: true").is_err());
-    }
-}
-
 /// Sparse per-document sort-partitioning overlay.
 ///
 /// Absent fields inherit the style's existing sort-partitioning values.
@@ -518,4 +421,101 @@ pub enum DocumentFormat {
     Latex,
     /// Typst output.
     Typst,
+}
+
+#[cfg(test)]
+#[allow(clippy::unwrap_used, reason = "tests")]
+mod tests {
+    use super::DocumentIntegralNameOverride;
+    use citum_schema::options::IntegralNameMemoryConfig;
+
+    #[test]
+    fn test_document_integral_name_override_enabled_false_disables_block() {
+        let base = IntegralNameMemoryConfig::default();
+        let override_config = DocumentIntegralNameOverride {
+            enabled: Some(false),
+            ..Default::default()
+        };
+
+        assert!(override_config.apply_to(Some(&base)).is_none());
+    }
+
+    #[test]
+    fn test_document_bibliography_override_deserializes_label_mode() {
+        use super::DocumentBibliographyOverride;
+        use citum_schema::options::scoped::BibliographyLabelMode;
+
+        let parsed: DocumentBibliographyOverride =
+            serde_yaml::from_str("label-mode: numeric").unwrap();
+        assert_eq!(parsed.label_mode, Some(BibliographyLabelMode::Numeric));
+        assert!(parsed.repeated_author_rendering.is_none());
+        assert!(parsed.sort_partitioning.is_none());
+    }
+
+    #[test]
+    fn test_document_bibliography_override_deserializes_repeated_author() {
+        use super::DocumentBibliographyOverride;
+        use citum_schema::options::scoped::RepeatedAuthorRendering;
+
+        let parsed: DocumentBibliographyOverride =
+            serde_yaml::from_str("repeated-author-rendering: dash").unwrap();
+        assert_eq!(
+            parsed.repeated_author_rendering,
+            Some(RepeatedAuthorRendering::Dash)
+        );
+    }
+
+    #[test]
+    fn test_document_options_override_deserializes_locale_and_bibliography() {
+        use super::{DocumentBibliographyOverride, DocumentOptionsOverride};
+        use citum_schema::options::scoped::BibliographyLabelWrap;
+
+        let yaml = "locale: de-DE\nbibliography:\n  label-wrap: brackets\n";
+        let parsed: DocumentOptionsOverride = serde_yaml::from_str(yaml).unwrap();
+        assert_eq!(parsed.locale.as_deref(), Some("de-DE"));
+        assert_eq!(
+            parsed.bibliography,
+            Some(DocumentBibliographyOverride {
+                label_wrap: Some(BibliographyLabelWrap::Brackets),
+                ..Default::default()
+            })
+        );
+        assert!(parsed.integral_name_memory.is_none());
+    }
+
+    #[test]
+    fn test_document_options_override_empty_is_default() {
+        use super::DocumentOptionsOverride;
+
+        let parsed: DocumentOptionsOverride = serde_yaml::from_str("{}").unwrap();
+        assert_eq!(parsed, DocumentOptionsOverride::default());
+    }
+
+    #[test]
+    fn test_document_options_override_applies_punctuation_width() {
+        use super::DocumentOptionsOverride;
+        use citum_schema::Style;
+        use citum_schema::options::PunctuationWidth;
+
+        let parsed: DocumentOptionsOverride =
+            serde_yaml::from_str("multilingual:\n  punctuation-width: mixed\n").unwrap();
+        let mut style: Style = serde_yaml::from_str("info: { id: test, title: Test }").unwrap();
+        parsed.apply_bibliography_to(&mut style);
+        assert_eq!(
+            style
+                .options
+                .unwrap()
+                .multilingual
+                .unwrap()
+                .punctuation_width,
+            Some(PunctuationWidth::Mixed)
+        );
+    }
+
+    #[test]
+    fn test_document_options_override_unknown_field_errors() {
+        use super::DocumentOptionsOverride;
+
+        assert!(serde_yaml::from_str::<DocumentOptionsOverride>("unknown-field: true").is_err());
+    }
 }

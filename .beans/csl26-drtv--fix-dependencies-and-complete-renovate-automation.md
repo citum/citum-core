@@ -5,7 +5,7 @@ status: in-progress
 type: bug
 priority: high
 created_at: 2026-11-14T17:01:18Z
-updated_at: 2026-12-24T16:55:25Z
+updated_at: 2026-12-24T19:12:47Z
 ---
 
 Patch four affected lockfile packages and repair Renovate configuration and future update coverage.
@@ -132,3 +132,14 @@ test took 2.26s and 2.07s respectively, including 0.20s linking each.
 An empty target with warm sccache took 11.11s (7 hits, 2 misses).
 Single samples on this crate cannot establish a workspace-wide speedup.
 Keep Cargo pending a matched all-feature CI comparison.
+
+
+## Rust 1.101 CI repair for #1348 and #1350
+
+- [x] Trace both failures to deprecated_attributes_without_since in
+  citum-migrate and verify v0.25.1 first shipped both deprecations.
+- [x] Pass Rust 1.101 just pre-commit (2,852 tests) and regenerate schemas
+  with no generated diff. Simplify the analyzer fallback and move two
+  test modules intact to satisfy the remaining Clippy diagnostics.
+- [ ] Verify hosted checks for the shared fix.
+- [ ] Confirm both automated PRs refresh after the fix lands.
