@@ -44,6 +44,58 @@ Quote year-only dates and identifiers in YAML. Without quotes, a YAML parser
 may treat them as numbers instead of text. Citum dates use EDTF strings, from a
 year such as `"1962"` through a full date such as `"2026-10-27"`.
 
+<a id="structured-titles"></a>
+
+## Main titles and subtitles
+
+Use `title.main` for the main title and `title.sub` for one subtitle or
+an ordered list of subtitles. Keep the joining punctuation in the style
+or locale so the same record can serve publishers that use different
+separators. Save this example as `titles.yaml`.
+
+```yaml
+# yaml-language-server: $schema=https://docs.citum.org/schemas/bib.json
+references:
+  - id: rivers
+    class: monograph
+    type: book
+    title:
+      main: Mapping Rivers
+      sub: A Field Guide
+    language: en
+    issued: "2024"
+  - id: wetlands
+    class: monograph
+    type: book
+    title:
+      main: Mapping Wetlands
+      sub:
+        - Methods for Fieldwork
+        - Notes on Sources
+    language: en
+    issued: "2025"
+  - id: flat
+    class: monograph
+    type: book
+    title: "Mapping Rivers: A Field Guide"
+    language: en
+    issued: "2024"
+```
+
+A string title keeps its embedded separator. Citum can still apply text
+casing to the string. BibLaTeX import combines separate `title` and
+`subtitle` fields. CSL-JSON import can infer a split when a colon is present
+and the supplied short title matches or occurs in the pre-colon text. Check
+the converted record before relying on subtitle-aware formatting.
+
+The schema also accepts `title.full` on a structured title and a list of
+language-tagged structured titles. In v0.85.0 the title renderer assembles
+`main` and `sub` even when `full` is supplied, and the multilingual list
+renders placeholder text. Use the structured mapping above for subtitles
+and a title object with `original` for multilingual display.
+
+[Render these titles with different separators](style-authoring/options.html#structured-titles).
+
 ## Names and contributor roles
 
 Use `author`, `editor`, and `translator` for the common roles. Each accepts a
