@@ -140,6 +140,47 @@ dash and remains independent of the page/locator delimiter.</p>
 <code>page-range-format</code> and <code>page-range-delimiter</code> are now
 <code>range-format</code> and <code>range-delimiter</code>. Update authored
 styles before loading them with this schema version.</p>
+        <h2 id="structured-titles">Punctuate and case structured titles</h2>
+        <p><code>primary-delimiter</code> joins the main title to the subtitle
+        group. <code>subtitle-delimiter</code> joins successive subtitles.
+        Set either under <code>options.titles.&lt;category&gt;</code>, using
+        <code>monograph</code> for these books. Each missing delimiter falls
+        back to the locale's <code>grammar-options</code>, where the keys are
+        <code>title-subtitle-delimiter</code> and <code>subtitle-delimiter</code>.
+        The English defaults are a colon and semicolon, each followed by a space.</p>
+        <p>Save this style as <code>title-style.yaml</code> and use
+        <a href="../bibliography-data.html#structured-titles">the title bibliography</a>.</p>
+        <div class="workshop-block"><pre><code class="language-yaml" data-schema="style">info:
+  id: title-example
+  title: Title Example
+  default-locale: en-US
+options:
+  processing: author-date
+  titles:
+    monograph:
+      primary-delimiter: ". "
+      subtitle-delimiter: " / "
+      text-case: sentence-apa
+citation:
+  template:
+    - title: primary
+      form: short
+bibliography:
+  template:
+    - title: primary</code></pre></div>
+        <div class="workshop-block"><pre><code>citum render refs -b titles.yaml -s title-style.yaml -m bib --show-keys</code></pre></div>
+        <div class="workshop-block"><pre><code>[rivers] Mapping rivers. A field guide
+[flat] Mapping rivers: a field guide
+[wetlands] Mapping wetlands. Methods for fieldwork / Notes on sources</code></pre></div>
+        <p>Remove both delimiter settings to get <code>Mapping wetlands: Methods
+        for fieldwork; Notes on sources</code>. Use <code>" — "</code> for
+        <code>primary-delimiter</code> to join the same parts with a dash.</p>
+        <p><code>sentence-apa</code> capitalizes the first word of each English
+        subtitle. <code>sentence-nlm</code> lowercases the subtitles, yielding
+        <code>Mapping rivers. a field guide</code> with the period setting above.
+        The citation's <code>form: short</code> selects the main title
+        <code>Mapping rivers</code>.</p>
+
         <h2 id="locator-rendering">Locator rendering</h2><p><code>options.locators</code> controls locator labels beyond range formatting: label
 form, casing, trailing periods, and the delimiter attaching a locator to its
 preceding sibling. Use a bare preset, a preset with overrides, or an explicit

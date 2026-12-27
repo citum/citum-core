@@ -26,3 +26,7 @@ The October 2026 audit found 19 style, 8 locale, and 13 server property paths wi
 - [ ] Examples are validated against the corresponding published schema.
 - [ ] Generated HTML, links, and live deployment are verified.
 - [ ] Child tasks are completed and archived.
+
+## Structured title documentation
+
+Track the worked examples in the bibliography and style authoring guides.

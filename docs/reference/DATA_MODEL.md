@@ -145,6 +145,7 @@ must supply `short_name`. Use `short_name: None` or
   plus multilingual variants. Structured titles exist so styles can render
   main title and subtitle with different punctuation/casing rules rather
   than treating the whole thing as one opaque string.
+  [Authoring examples](../guides/BIBLIOGRAPHY_DATA.md#structured-titles).
 - **Rich text** — `note` and `abstract-text` (and title fields) use
   `RichText`, which accepts a plain string or a `{ djot: "..." }` object.
   Djot is Citum's inline markup dialect for these fields; see
