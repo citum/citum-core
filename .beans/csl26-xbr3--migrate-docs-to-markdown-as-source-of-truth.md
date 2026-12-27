@@ -1,10 +1,11 @@
 ---
 # csl26-xbr3
 title: Migrate docs to markdown as source of truth
-status: draft
+status: in-progress
 type: feature
+priority: normal
 created_at: 2026-05-14T14:13:29Z
-updated_at: 2026-05-14T14:13:29Z
+updated_at: 2026-12-27T13:44:42Z
 ---
 
 Currently the docs site uses hand-authored HTML files in docs/. These should be replaced with markdown source files compiled to HTML via a static site generator (SSG) or build step, keeping HTML out of the repo.
@@ -25,3 +26,7 @@ Design decision: use a lightweight SSG (e.g. Eleventy or Vite + markdown-it) tha
 - Callout/table shortcodes or remark plugins
 - Sidebar generation from frontmatter
 - Build-time schema badge injection (replaces deferred bean csl26-0y0z)
+
+## Migration candidate
+
+The follow-up worktree moves prose guides to Markdown, uses templates for the custom layouts, and builds the demo and reports before Pages publication. Existing HTML URLs and guide anchors are preserved.

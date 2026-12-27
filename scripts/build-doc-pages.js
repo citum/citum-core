@@ -105,6 +105,164 @@ const PAGES = [
         kicker: 'Reference',
         description: 'Generated mapping from CSL 1.0.2 types to Citum reference types.',
     },
+    {
+        src: "guides/style-authoring/start.md",
+        out: "guides/style-authoring/start.html",
+        title: "Start Writing Citum Styles",
+        kicker: "Style authoring",
+        description: "Learn the mental model for Citum styles and why the YAML format is different from CSL 1.0.",
+        group: "style",
+        navLabel: "Start",
+        intro: "Learn the mental model for Citum styles and why the YAML format is different from CSL 1.0.",
+    },
+    {
+        src: "guides/style-authoring/style-anatomy.md",
+        out: "guides/style-authoring/style-anatomy.html",
+        title: "Style File Anatomy",
+        kicker: "Style authoring",
+        description: "The required top-level pieces of a Citum style file.",
+        group: "style",
+        navLabel: "Style Anatomy",
+        intro: "The required top-level pieces of a Citum style file.",
+    },
+    {
+        src: "guides/style-authoring/templates.md",
+        out: "guides/style-authoring/templates.html",
+        title: "Templates and Type Variants",
+        kicker: "Style authoring",
+        description: "Build citation and bibliography output from explicit template components.",
+        group: "style",
+        navLabel: "Templates",
+        intro: "Build citation and bibliography output from explicit template components.",
+    },
+    {
+        src: "guides/style-authoring/options.md",
+        out: "guides/style-authoring/options.html",
+        title: "Options, Sorting, and Document Inputs",
+        kicker: "Style authoring",
+        description: "Configure shared formatting behavior without duplicating templates.",
+        group: "style",
+        navLabel: "Options",
+        intro: "Configure shared formatting behavior without duplicating templates.",
+    },
+    {
+        src: "guides/style-authoring/locales.md",
+        out: "guides/style-authoring/locales.html",
+        title: "Locale Messages",
+        kicker: "Style authoring",
+        description: "Use MessageFormat 2 messages for locale-owned text: labels, role phrases, and compositional patterns.",
+        group: "style",
+        navLabel: "Locales",
+        intro: "Use MessageFormat 2 messages for locale-owned text: labels, role phrases, and compositional patterns.",
+    },
+    {
+        src: "guides/style-authoring/inheritance-and-registries.md",
+        out: "guides/style-authoring/inheritance-and-registries.html",
+        title: "Inheritance and Registries",
+        kicker: "Style authoring",
+        description: "Reuse base styles, pin remote parents, and validate distributed style dependencies.",
+        group: "style",
+        navLabel: "Inheritance",
+        intro: "Reuse base styles, pin remote parents, and validate distributed style dependencies.",
+    },
+    {
+        src: "guides/style-authoring/validation.md",
+        out: "guides/style-authoring/validation.html",
+        title: "Validation and Compatibility",
+        kicker: "Style authoring",
+        description: "Check styles before publishing and understand the existing version enforcement boundaries.",
+        group: "style",
+        navLabel: "Validation",
+        intro: "Check styles before publishing and understand the existing version enforcement boundaries.",
+    },
+    {
+        src: "guides/style-authoring/advanced-examples.md",
+        out: "guides/style-authoring/advanced-examples.html",
+        title: "Advanced Style Examples",
+        kicker: "Guide",
+        description: "Worked examples for advanced Citum features: integral citations, archival references, EDTF dates, annotated bibliographies, and abbreviation maps.",
+        group: "style",
+        navLabel: "Advanced Examples",
+        intro: "Worked examples for features that go beyond basic bibliography rendering —\n                    integral citations with name memory, archival references, EDTF dates, annotated\n                    bibliographies, and abbreviation maps.",
+    },
+    {
+        src: "guides/integrations/scholar-cli.md",
+        out: "guides/integrations/scholar-cli.html",
+        title: "Format a Markdown or Djot document on the command line",
+        kicker: "Integration recipe",
+        description: "Render a Markdown or Djot manuscript with citations into HTML, LaTeX, Typst, or PDF using the citum CLI.",
+        group: "integrations",
+        navLabel: "CLI / Scholar",
+    },
+    {
+        src: "guides/integrations/djot.md",
+        out: "guides/integrations/djot.html",
+        title: "Write citations in Djot — Citum’s native format",
+        kicker: "Integration recipe",
+        description: "Djot is Citum's default input format. It supports richer inline markup in reference fields than Pandoc Markdown and uses explicit citation syntax.",
+        group: "integrations",
+        navLabel: "Djot",
+    },
+    {
+        src: "guides/integrations/static-site.md",
+        out: "guides/integrations/static-site.html",
+        title: "Add citations to your static-site or docs build",
+        kicker: "Integration recipe",
+        description: "Wire the citum CLI into a Makefile, npm script, or CI job to render Markdown with citations as part of your static-site build.",
+        group: "integrations",
+        navLabel: "Static sites",
+    },
+    {
+        src: "guides/integrations/rust-library.md",
+        out: "guides/integrations/rust-library.html",
+        title: "Embed Citum in a Rust binary or library",
+        kicker: "Integration recipe",
+        description: "Depend on citum-engine as a Rust crate and format citations directly from your own binary or library.",
+        group: "integrations",
+        navLabel: "Rust library",
+    },
+    {
+        src: "guides/integrations/editor-plugin.md",
+        out: "guides/integrations/editor-plugin.html",
+        title: "Use Citum as a long-lived process from your editor or plugin",
+        kicker: "Integration recipe",
+        description: "Run citum-server as a long-lived JSON-RPC process and call it from an editor, IDE plugin, or word-processor add-in.",
+        group: "integrations",
+        navLabel: "Editor plugin",
+    },
+    {
+        src: "guides/integrations/typst.md",
+        out: "guides/integrations/typst.html",
+        title: "Publish to PDF with Typst",
+        kicker: "Integration recipe",
+        description: "Render citations and bibliography to Typst markup with Citum, then compile to PDF with the Typst CLI. Citum handles citation formatting; Typst handles layout.",
+        group: "integrations",
+        navLabel: "Typst PDF",
+    },
+    {
+        src: "guides/integrations/lualatex.md",
+        out: "guides/integrations/lualatex.html",
+        title: "Use Citum from LuaLaTeX",
+        kicker: "Integration recipe — experimental (citum-labs)",
+        description: "Experimental: a LuaLaTeX citation workflow backed by the Citum Rust engine via C FFI or JSON-RPC. No Biber, no external bibliography tool — two lualatex passes replaces them.",
+        group: "integrations",
+        navLabel: "LuaLaTeX",
+    },
+    {
+        src: "guides/djot-documents.md",
+        out: "guides/djot-documents.html",
+        title: "Djot document authoring",
+        kicker: "Document authoring",
+        description: "What you can do with Djot documents in Citum: citation syntax, name memory, bibliography grouping, rich text in reference fields, EDTF dates, multilingual sources, and multiple output formats.",
+    },
+    {
+        src: "guides/style-authoring-skill.md",
+        out: "guides/style-authoring-skill.html",
+        title: "AI-Assisted Style Authoring",
+        kicker: "Style authoring",
+        description: "Use the Citum AI skill to author, port, and validate Citum YAML styles with Claude Code or Codex — no local citum-core checkout required.",
+        intro: "Author, port, and validate Citum styles with an AI agent — no local citum-core checkout required.",
+    },
 ];
 
 // src -> out, used to rewrite cross-page markdown links (e.g. "NATIVE_FORMAT.md")
@@ -181,7 +339,7 @@ function stripLeadingComment(md) {
     return md.replace(/^<!--[^\n]*-->\n+/, '');
 }
 
-const TEMPLATE = `<!-- PAGE_ID: docs -->
+const TEMPLATE = `<!-- PAGE_ID: {{PAGE_ID}} -->
 <!doctype html>
 <html lang="en">
 <head>
@@ -201,12 +359,9 @@ const TEMPLATE = `<!-- PAGE_ID: docs -->
         <header class="doc-section-header">
             <span class="citum-kicker">{{KICKER}}</span>
             <h1>{{TITLE}}</h1>
+{{INTRO}}
         </header>
-        <section class="doc-section">
-            <div class="doc-prose">
 {{CONTENT}}
-            </div>
-        </section>
     </main>
 
     <footer style="padding: 3rem 0; border-top: 1px solid var(--citum-border); background: var(--citum-surface);">
@@ -223,7 +378,39 @@ function rootPrefixFor(outRelative) {
     return depth === 0 ? '' : '../'.repeat(depth);
 }
 
+function escapeHtml(text) {
+    return text.replace(/[&<>"']/g, (char) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+    })[char]);
+}
+
+function pageContent(page, rootPrefix, body) {
+    if (!page.group) {
+        return `        <section class="doc-section"><div class="doc-prose">
+${body}</div></section>`;
+    }
+    const styleGuide = page.group === 'style';
+    const label = styleGuide ? 'Style authoring sections' : 'Integration recipes';
+    const heading = styleGuide ? 'Guide' : 'Recipes';
+    const links = PAGES.filter((target) => target.group === page.group).map((target) => {
+        const active = target === page ? ' active' : '';
+        const current = target === page ? ' aria-current="page"' : '';
+        return `            <a class="doc-sidebar-link${active}" href="${rootPrefix}${target.out}"${current}>${escapeHtml(target.navLabel)}</a>`;
+    });
+    return `        <div class="doc-sidebar-layout">
+        <aside class="doc-sidebar" aria-label="${label}">
+            <div class="doc-sidebar-title">${heading}</div>
+${links.join('\n')}
+        </aside>
+        <article class="doc-prose">
+${body}
+        </article>
+        </div>`;
+}
+
 function build() {
+    const templates = path.join(__dirname, 'doc-templates/pages');
+    fs.cpSync(templates, DOCS_DIR, { recursive: true });
     for (const page of PAGES) {
         const srcPath = path.join(DOCS_DIR, page.src);
         const outPath = path.join(DOCS_DIR, page.out);
@@ -240,12 +427,15 @@ function build() {
         currentRootPrefix = rootPrefix;
         const body = marked.parse(md);
 
+        const pageId = page.group === 'integrations' ? 'developer' : page.group || 'docs';
         const html = TEMPLATE
-            .replace(/{{TITLE}}/g, page.title)
-            .replace(/{{KICKER}}/g, page.kicker)
-            .replace(/{{DESCRIPTION}}/g, page.description)
-            .replace(/{{CONTENT}}/g, body)
-            .replace(/{{ROOT}}/g, rootPrefix);
+            .replace(/{{PAGE_ID}}/g, () => pageId)
+            .replace(/{{TITLE}}/g, () => escapeHtml(page.title))
+            .replace(/{{KICKER}}/g, () => escapeHtml(page.kicker))
+            .replace(/{{DESCRIPTION}}/g, () => escapeHtml(page.description))
+            .replace(/{{INTRO}}/g, () => page.intro ? `            <p>${escapeHtml(page.intro)}</p>` : '')
+            .replace(/{{ROOT}}/g, () => rootPrefix)
+            .replace(/{{CONTENT}}/g, () => pageContent(page, rootPrefix, body));
 
         fs.mkdirSync(path.dirname(outPath), { recursive: true });
         fs.writeFileSync(outPath, html);

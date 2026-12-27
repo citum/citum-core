@@ -130,7 +130,7 @@ Know when you've reached "good enough" for a style:
 | **High Quality** | Citation ≥90%, Bibliography ≥85% (full fixture) | Style ready for broad usage |
 | **Production Target** | Citation ≥90%, Bibliography ≥90% (full fixture) | Meets compat dashboard goals |
 
-**Scoring basis**: use `node ../scripts/oracle.js <style.csl> --json` on `tests/fixtures/references-expanded.json` (same basis as `docs/compat.html`).
+**Scoring basis**: use `node ../scripts/oracle.js <style.csl> --json` on `tests/fixtures/references-expanded.json` (the same basis as the [compatibility report](https://docs.citum.org/compat.html)).
 
 ## Acceptance Rule: Fidelity First, SQI Second
 

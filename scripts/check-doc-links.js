@@ -8,10 +8,13 @@ const path = require('path');
 const ROOT = path.join(__dirname, '..');
 const DOCS_DIR = path.join(ROOT, 'docs');
 
-// Built by compat-report.yml (test-report.sh / migration-test-report.sh) and
-// not committed, so they're legitimately absent from a plain checkout.
-// docs/compat.html is committed and needs no exception.
-const KNOWN_ELSEWHERE = new Set(['docs/behavior-report.html', 'docs/migration-behavior-report.html']);
+// The publication workflow generates these after the lightweight PR docs build.
+const GENERATED_LATER = new Set([
+    'docs/behavior-report.html',
+    'docs/compat.html',
+    'docs/demo.html',
+    'docs/migration-behavior-report.html',
+]);
 
 // Pre-existing broken links tracked separately; see the referenced bean.
 const KNOWN_BROKEN = new Set([
@@ -47,7 +50,7 @@ function checkFile(file, problems) {
 
         const resolved = path.normalize(path.join(dir, pathPart));
         const relToRepo = path.relative(ROOT, resolved).split(path.sep).join('/');
-        if (KNOWN_ELSEWHERE.has(relToRepo) || KNOWN_BROKEN.has(relToRepo)) continue;
+        if (GENERATED_LATER.has(relToRepo) || KNOWN_BROKEN.has(relToRepo)) continue;
 
         if (!fs.existsSync(resolved)) {
             problems.push(`${path.relative(ROOT, file)} -> "${href}" (resolved: ${relToRepo})`);
@@ -71,9 +74,12 @@ function checkPublishedFile(file, problems, htmlCache) {
         const stat = fs.statSync(target, { throwIfNoEntry: false });
         if (stat?.isDirectory()) target = path.join(target, 'index.html');
         const repoPath = path.relative(ROOT, target).split(path.sep).join('/');
-        if (KNOWN_ELSEWHERE.has(repoPath) || KNOWN_BROKEN.has(repoPath)) continue;
+        if (KNOWN_BROKEN.has(repoPath)) continue;
 
         if (!fs.statSync(target, { throwIfNoEntry: false })?.isFile()) {
+            if (GENERATED_LATER.has(repoPath) && !process.argv.includes('--require-generated')) {
+                continue;
+            }
             problems.push(`${relative} -> "${value}" (missing from Pages artifact)`);
             continue;
         }

@@ -89,8 +89,11 @@ jobs:
           ./scripts/migration-test-report.sh
           cp target/migration-behavior-report.html docs/migration-behavior-report.html
 
+      - name: Render document demo
+        run: ./scripts/build-demo.sh styles/embedded/apa-7th.yaml
+
       - name: Check published links and assets
-        run: node scripts/check-doc-links.js --published
+        run: node scripts/check-doc-links.js --published --require-generated
 
       - name: Upload Pages artifact
         if: github.event_name != 'pull_request'

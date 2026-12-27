@@ -58,14 +58,8 @@ bindings/latex/libcitum_processor.dylib
 __pycache__/
 *.pyc
 scripts/x-bench.js
-docs/guides/style-author-guide.html
-
-# Generated doc pages (built by scripts/build-doc-pages.js's PAGES list;
-# markdown sources stay committed, HTML is a deploy-time artifact)
-docs/architecture/*.html
-docs/policies/*.html
-docs/reference/*.html
-docs/reference/generated/*.html
+# Pages HTML is built from Markdown, templates, or report generators.
+/docs/**/*.html
 
 .claude/scheduled_tasks.lock
 clippy_errors.log
