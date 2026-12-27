@@ -1,0 +1,65 @@
+<!-- PAGE_ID: reports -->
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Reports | Citum Docs</title>
+    <meta name="description" content="Generated compatibility, behavior coverage, and migration reports for Citum." />
+    <link rel="stylesheet" href="assets/citum-theme.css" />
+</head>
+<body>
+    <nav class="site-nav">
+        <!-- LAYOUT_NAV_START -->
+        <!-- LAYOUT_NAV_END -->
+    </nav>
+
+    <main class="doc-shell">
+        <header class="doc-section-header">
+            <span class="citum-kicker">Reports</span>
+            <h1>Reports</h1>
+            <p>
+                Generated reports for compatibility, behavior coverage, and migration.
+                These are published from CI and reflect the current state of the production branch.
+            </p>
+        </header>
+        <section class="doc-section">
+            <div class="doc-grid">
+                <a class="report-card" href="compat.html" style="display: block; padding: 1.5rem; text-decoration: none;">
+                    <h2 style="font-family: var(--citum-font-sans); font-size: 1.1rem; letter-spacing: 0; margin: 0 0 0.6rem;">Style quality &amp; fidelity report</h2>
+                    <p style="color: var(--citum-muted); font-size: 0.92rem; line-height: 1.55; margin: 0 0 0.75rem;">
+                        Style-level fidelity and SQI coverage for the current production style set.
+                    </p>
+                    <p style="color: var(--citum-faint); font-size: 0.75rem; font-family: var(--citum-font-mono); margin: 0;">
+                        Generated from scripts/report-core.js
+                    </p>
+                </a>
+                <a class="report-card" href="behavior-report.html" style="display: block; padding: 1.5rem; text-decoration: none;">
+                    <h2 style="font-family: var(--citum-font-sans); font-size: 1.1rem; letter-spacing: 0; margin: 0 0 0.6rem;">Engine behavior coverage</h2>
+                    <p style="color: var(--citum-muted); font-size: 0.92rem; line-height: 1.55; margin: 0 0 0.75rem;">
+                        Human-readable behavior coverage for selected engine suites, with source file and line references.
+                    </p>
+                    <p style="color: var(--citum-faint); font-size: 0.75rem; font-family: var(--citum-font-mono); margin: 0;">
+                        Generated from scripts/test-report.sh
+                    </p>
+                </a>
+                <a class="report-card" href="migration-behavior-report.html" style="display: block; padding: 1.5rem; text-decoration: none;">
+                    <h2 style="font-family: var(--citum-font-sans); font-size: 1.1rem; letter-spacing: 0; margin: 0 0 0.6rem;">Migration behavior coverage</h2>
+                    <p style="color: var(--citum-muted); font-size: 0.92rem; line-height: 1.55; margin: 0 0 0.75rem;">
+                        Migration scenarios for selected citum-migrate suites, with source file and line references.
+                    </p>
+                    <p style="color: var(--citum-faint); font-size: 0.75rem; font-family: var(--citum-font-mono); margin: 0;">
+                        Generated from scripts/migration-test-report.sh
+                    </p>
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <footer style="padding: 3rem 0; border-top: 1px solid var(--citum-border); background: var(--citum-surface);">
+        <!-- LAYOUT_FOOTER_START -->
+        <!-- LAYOUT_FOOTER_END -->
+    </footer>
+    <script src="assets/citum-interactive.js"></script>
+</body>
+</html>

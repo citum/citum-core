@@ -3,7 +3,7 @@ const path = require('path');
 const { marked } = require('marked');
 
 const MD_PATH = path.join(__dirname, '../docs/guides/style-author-guide.md');
-const TEMPLATE_PATH = path.join(__dirname, '../docs/guides/style-author-guide.template.html');
+const TEMPLATE_PATH = path.join(__dirname, 'doc-templates/style-author-guide.html');
 const HTML_PATH = path.join(__dirname, '../docs/guides/style-author-guide.html');
 
 const renderer = new marked.Renderer();

@@ -391,6 +391,15 @@ jobs:
       - name: Reject empty objects in tracked styles
         run: node scripts/style-structure-lint.js --rule STYLE012
 
+      - name: Reject tracked Pages HTML
+        run: |
+          tracked_html=$(git ls-files 'docs/*.html')
+          if [ -n "$tracked_html" ]; then
+            echo "Commit Markdown or a source template instead of Pages output."
+            printf '%s\n' "$tracked_html"
+            exit 1
+          fi
+
       - name: Check internal doc links
         run: |
           npm run build:pages --prefix scripts

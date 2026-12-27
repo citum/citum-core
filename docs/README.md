@@ -3,10 +3,29 @@
 This directory is organized for progressive disclosure: start with generated
 status, then drill into strategy and implementation details only as needed.
 
+## Build the public site
+
+Markdown is the source of the prose guides under `docs/guides/`.
+The page manifest in `scripts/build-doc-pages.js` keeps their published
+HTML URLs stable. The shared site layout and rendered demo use templates
+in `scripts/doc-templates/`. Generated HTML under `docs/` is a build
+artifact.
+
+```sh
+npm ci --prefix scripts
+npm run build:pages --prefix scripts
+npm run build:layout --prefix scripts
+npm run build:docs --prefix scripts
+node scripts/check-doc-links.js --published
+```
+
+The Pages workflow also generates the demo and reports before uploading
+the artifact. Run `just demo` to regenerate the interactive demo locally.
+
 ## Start Here (Canonical)
 
 1. `scripts/report-core.js` - canonical live style fidelity, exact-parity, and SQI report source.
-2. [`compat.html`](https://citum.github.io/citum-core/compat.html) - generated style quality, exact-parity, and fidelity snapshot, including official supplemental rich benchmark evidence for configured styles.
+2. [`compat.html`](https://docs.citum.org/compat.html) - generated style quality, exact-parity, and fidelity snapshot, including official supplemental rich benchmark evidence for configured styles.
 3. `behavior-report.html` - published engine behavior coverage page generated in CI, with source locations for the selected engine behavior suites.
 4. `migration-behavior-report.html` - published CSL-to-Citum migration behavior coverage page generated in CI, with source locations for reviewer-facing `citum-migrate` suites.
 5. [`guides/RENDERING_WORKFLOW.md`](./guides/RENDERING_WORKFLOW.md) - operational rendering and verification workflow.

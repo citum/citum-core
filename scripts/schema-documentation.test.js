@@ -175,15 +175,15 @@ test('bibliography guide uses the multilingual name shape for romanized sorting'
     assert.equal(contributor['sort-as'], 'Kawabata');
 });
 
-test('complete HTML authoring recipes validate against published schemas', () => {
+test('complete Markdown authoring recipes validate against published schemas', () => {
     const schemas = { bib: BIB_SCHEMA_PATH, citation: CITATION_SCHEMA_PATH, style: STYLE_SCHEMA_PATH };
     const validators = Object.fromEntries(
         Object.entries(schemas).map(([kind, file]) => [kind, schemaValidator(loadSchema(file))])
     );
-    for (const page of ['options.html', 'locales.html', 'advanced-examples.html']) {
+    for (const page of ['options.md', 'locales.md', 'advanced-examples.md']) {
         const file = path.join(ROOT, 'docs/guides/style-authoring', page);
-        const html = fs.readFileSync(file, 'utf8');
-        const blocks = [...html.matchAll(/<code class="language-yaml" data-schema="([^"]+)">([\s\S]*?)<\/code>/g)];
+        const markdown = fs.readFileSync(file, 'utf8');
+        const blocks = [...markdown.matchAll(/```yaml schema:([a-z]+)\n([\s\S]*?)```/g)];
         assert.ok(blocks.length > 0, `expected schema-labeled YAML examples in ${page}`);
         for (const [, kind, source] of blocks) {
             assert.ok(validators[kind], `unknown schema ${kind} in ${page}`);
