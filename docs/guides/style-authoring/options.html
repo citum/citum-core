@@ -181,6 +181,30 @@ bibliography:
         The citation's <code>form: short</code> selects the main title
         <code>Mapping rivers</code>.</p>
 
+        <h2 id="calendar-date-annotations">Display a calendar date annotation</h2>
+        <p>With the <a href="../bibliography-data.html#annotated-dates">annotated
+        bibliography</a>, this complete style prints <code>1947(民國三十六年)</code>.
+        Without <code>note-wrap</code>, its date output is <code>1947</code>.
+        Save this as <code>date-style.yaml</code> and run
+        <code>citum render refs -b dates.yaml -s date-style.yaml -m bib</code>.</p>
+        <div class="workshop-block"><pre><code class="language-yaml" data-schema="style">info:
+  id: date-note-example
+  title: Date Note Example
+  default-locale: en-US
+options:
+  processing: author-date
+citation:
+  template:
+    - date: issued
+      form: year
+bibliography:
+  options:
+    dates:
+      note-wrap: parentheses
+  template:
+    - date: issued
+      form: year</code></pre></div>
+
         <h2 id="locator-rendering">Locator rendering</h2><p><code>options.locators</code> controls locator labels beyond range formatting: label
 form, casing, trailing periods, and the delimiter attaching a locator to its
 preceding sibling. Use a bare preset, a preset with overrides, or an explicit

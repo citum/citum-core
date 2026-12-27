@@ -393,9 +393,11 @@ jobs:
 
       - name: Check internal doc links
         run: |
-          node scripts/build-doc-pages.js
-          node scripts/build-author-guide.js
+          npm run build:pages --prefix scripts
+          npm run build:layout --prefix scripts
+          npm run build:docs --prefix scripts
           node scripts/check-doc-links.js
+          node scripts/check-doc-links.js --published
 
   security:
     name: Security Audit

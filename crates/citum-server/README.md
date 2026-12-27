@@ -100,6 +100,7 @@ Dates are EDTF strings such as `"1988"`, not CSL-JSON `date-parts` objects.
 | `insert_citation` ¹ | `citation` | `session_id`, `position` | session mutation result |
 | `update_citation` ¹ | `citation_id`, `citation` | `session_id`, `position` | session mutation result |
 | `delete_citation` ¹ | `citation_id` | `session_id` | session mutation result |
+| `set_nocite` ¹ | `nocite` | `session_id` | session mutation result |
 | `preview_citation` ¹ | `items` | `session_id`, `position` | preview result |
 | `get_citations` ¹ | — | `session_id` | `{formatted_citations}` |
 | `get_bibliography` ¹ | — | `session_id` | `{bibliography}` |
@@ -347,16 +348,12 @@ inactivity. Always pass the `session_id` you received.
 
 ### Session mutation result
 
-`insert_citation`, `update_citation`, `delete_citation`, and
-`insert_citations_batch` all return the same shape:
-
-```json
-{
-  "formatted_citations": [{ "id": "cite-1", "text": "...", "ref_ids": ["..."] }],
-  "bibliography": { "format": "html", "content": "...", "entries": [...] },
-  "warnings": []
-}
-```
+`insert_citation`, `update_citation`, `delete_citation`,
+`insert_citations_batch`, and `set_nocite` return
+`version`, `affected_citations`, `bibliography`,
+`renumbering_occurred`, and `warnings`. The `affected_citations` array
+contains entries with `id`, `text`, and `ref_ids`. Use
+`get_citations` to fetch the complete `formatted_citations` array.
 
 ### Lifecycle
 
@@ -376,19 +373,8 @@ mutated, so overrides are scoped to the session.
 
 ### Stdio session example
 
-```sh
-# open a session
-printf '%s\n' '{"id":1,"method":"open_session","params":{"style":{"kind":"path","value":"styles/embedded/apa-7th.yaml"},"output_format":"html"}}' \
-  | citum-server
-
-# put references (session_id optional in stdio — defaults to "default")
-printf '%s\n' '{"id":2,"method":"put_references","params":{"refs":{"hawking1988":{"id":"hawking1988","class":"monograph","type":"book","title":"A Brief History of Time","author":[{"family":"Hawking","given":"Stephen"}],"issued":"1988"}}}}' \
-  | citum-server
-
-# insert a citation
-printf '%s\n' '{"id":3,"method":"insert_citation","params":{"citation":{"id":"cite-1","items":[{"id":"hawking1988"}]}}}' \
-  | citum-server
-```
+Use the [editor session walkthrough](https://docs.citum.org/guides/citation-and-server.html#editor-sessions)
+to send all requests to the same stdio process.
 
 ### HTTP session example
 

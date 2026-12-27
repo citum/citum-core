@@ -165,6 +165,57 @@ CLDR plural categories (<code>zero</code>, <code>two</code>, <code>few</code>, <
 are planned pending ICU4X stabilisation.</div>
             </div>
 
+            <section class="doc-section" id="multilingual-references">
+                <h2>Display and sort multilingual references</h2>
+                <p>With <a href="../bibliography-data.html#multilingual-titles">the Japanese title record</a>,
+                this style displays <code>Snow Country</code> in an English bibliography.
+                Save it as <code>multilingual-style.yaml</code>.
+                Set <code>title-mode: transliterated</code> to display <code>Yukiguni</code>,
+                or <code>title-mode: primary</code> to display <code>雪国</code>.</p>
+                <div class="workshop-block"><pre><code class="language-yaml" data-schema="style">info:
+  id: multilingual-example
+  title: Multilingual Example
+  default-locale: en-US
+options:
+  processing: author-date
+  multilingual:
+    title-mode: translated
+  sorting:
+    multilingual: romanized
+citation:
+  template:
+    - title: primary
+bibliography:
+  options:
+    multilingual:
+      term-locale: item
+  sort:
+    template:
+      - key: author
+  template:
+    - title: primary
+    - date: issued
+      form: month
+      prefix: ", "</code></pre></div>
+                <div class="workshop-block"><pre><code>citum render refs -b multilingual.yaml -s multilingual-style.yaml -m bib --show-keys</code></pre></div>
+                <div class="workshop-block"><pre><code>[snow] Snow Country, 1月
+[berlin] Berliner Mauer, Januar</code></pre></div>
+                <p>Romanized author sorting reads the contributor's <code>sort-as</code> key
+                <code>Kawabata</code>, which places this entry before
+                <code>Lehmann</code>. To group by script, set
+                <code>bibliography.options.sort-partitioning</code> to
+                <code>{ by: script, mode: sort-and-sections }</code> and configure
+                <code>order</code> and <code>headings</code> for the scripts in your bibliography.
+                With a romanized sort key, the key can route an entry to a Latin partition.
+                Use <code>by: language</code> to group by the declared item language.</p>
+                <p><code>term-locale: item</code> uses the item's language for words
+                such as contributor labels and month names when a matching locale
+                is available. Style typography such as quotation marks stays with
+                <code>en-US</code>. Here, the translated title appears beside a
+                Japanese month name, while the German item uses <code>Januar</code>.
+                See the <a href="../../specs/PER_ITEM_TERM_LOCALE.md">term locale rules</a>
+                for fallbacks and per-locale bibliography branches.</p>
+            </section>
                 </article>
             </div>
         </main>

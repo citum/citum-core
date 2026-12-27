@@ -1,11 +1,7 @@
 #!/usr/bin/env node
-// Fail on internal <a href> links in docs/**/*.html that resolve to a
-// non-existent file. Catches the FEATURES.md failure mode: a doc-card or
-// sidebar link surviving after its target was removed or never landed.
-//
-// Run after scripts/build-doc-pages.js (and, for full coverage, build-docs /
-// build-layout) so pages this script itself generates are already on disk.
-
+// Check repo-relative doc links by default. With --published, check site
+// URLs, fragments and assets with docs/ mounted at the Pages domain root.
+// Run after the Pages generators have produced the HTML.
 const fs = require('fs');
 const path = require('path');
 
@@ -59,11 +55,52 @@ function checkFile(file, problems) {
     }
 }
 
+// Resolve URLs as a browser would when docs/ is mounted at the domain root.
+const SITE = 'https://docs.citum.org';
+
+function checkPublishedFile(file, problems, htmlCache) {
+    const relative = path.relative(DOCS_DIR, file).split(path.sep).join('/');
+    const source = htmlCache.get(file);
+    const attributes = /<(?:a|link|script|img|source|video|audio)\b[^>]*?\s(?:href|src)=["']([^"']+)["']/gi;
+    for (const [, value] of source.matchAll(attributes)) {
+        const url = new URL(value.replaceAll('&amp;', '&'), `${SITE}/${relative}`);
+        if (url.origin !== SITE) continue;
+
+        const sitePath = decodeURIComponent(url.pathname).replace(/^\//, '');
+        let target = path.join(DOCS_DIR, sitePath);
+        const stat = fs.statSync(target, { throwIfNoEntry: false });
+        if (stat?.isDirectory()) target = path.join(target, 'index.html');
+        const repoPath = path.relative(ROOT, target).split(path.sep).join('/');
+        if (KNOWN_ELSEWHERE.has(repoPath) || KNOWN_BROKEN.has(repoPath)) continue;
+
+        if (!fs.statSync(target, { throwIfNoEntry: false })?.isFile()) {
+            problems.push(`${relative} -> "${value}" (missing from Pages artifact)`);
+            continue;
+        }
+        if (url.hash.length <= 1 || !target.endsWith('.html')) continue;
+
+        const targetHtml = htmlCache.get(target) ?? fs.readFileSync(target, 'utf8');
+        const anchor = decodeURIComponent(url.hash.slice(1));
+        const ids = /\s(?:id|name)=["']([^"']+)["']/gi;
+        if (![...targetHtml.matchAll(ids)].some(([, id]) => id === anchor)) {
+            problems.push(`${relative} -> "${value}" (missing fragment in ${sitePath})`);
+        }
+    }
+}
+
 function main() {
     const files = walkHtmlFiles(DOCS_DIR);
     const problems = [];
+    const published = process.argv.includes('--published');
+    const htmlCache = published
+        ? new Map(files.map((file) => [file, fs.readFileSync(file, 'utf8')]))
+        : null;
     for (const file of files) {
-        checkFile(file, problems);
+        if (published) {
+            if (!file.endsWith('.template.html')) checkPublishedFile(file, problems, htmlCache);
+        } else {
+            checkFile(file, problems);
+        }
     }
     if (problems.length) {
         console.error(`Found ${problems.length} broken internal link(s):\n`);

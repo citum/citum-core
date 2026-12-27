@@ -136,23 +136,27 @@ const baseLink = renderer.link.bind(renderer);
 
 // Rewrite relative .md links that resolve to another page in PAGES (e.g.
 // DATA_MODEL.md linking to "NATIVE_FORMAT.md") to that page's rendered .html
-// path. Links to markdown that isn't in PAGES (most "see also" references)
-// are left as-is, since raw GitHub markdown is still the correct target for
-// those until they're added here too.
+// path. Keep links to files under docs/ local and send links to other
+// repository files to GitHub, since the Pages artifact only contains docs/.
 renderer.link = function (token) {
     const href = token.href || '';
-    const isRelative = !/^([a-z][a-z0-9+.-]*:)?\/\//i.test(href) && !href.startsWith('#');
-    if (isRelative) {
-        const hashIndex = href.indexOf('#');
-        const pathPart = hashIndex === -1 ? href : href.slice(0, hashIndex);
-        const hash = hashIndex === -1 ? '' : href.slice(hashIndex);
-        if (pathPart.endsWith('.md')) {
-            const resolvedSrc = path.posix.normalize(path.posix.join(currentSrcDir, pathPart));
-            const mappedOut = PAGE_MAP.get(resolvedSrc);
-            if (mappedOut) {
-                return baseLink({ ...token, href: currentRootPrefix + mappedOut + hash });
-            }
-        }
+    if (!href || /^(?:[a-z][a-z0-9+.-]*:|\/|#)/i.test(href)) return baseLink(token);
+
+    const suffixIndex = href.search(/[?#]/);
+    const pathPart = suffixIndex === -1 ? href : href.slice(0, suffixIndex);
+    const suffix = suffixIndex === -1 ? '' : href.slice(suffixIndex);
+    const resolvedSrc = path.posix.normalize(path.posix.join(currentSrcDir, pathPart));
+    const mappedOut = PAGE_MAP.get(resolvedSrc);
+    if (mappedOut) {
+        return baseLink({ ...token, href: currentRootPrefix + mappedOut + suffix });
+    }
+    if (resolvedSrc.startsWith('../')) {
+        const repoPath = resolvedSrc.slice(3);
+        const ref = pathPart.endsWith('/') ? 'tree' : 'blob';
+        return baseLink({
+            ...token,
+            href: `https://github.com/citum/citum-core/${ref}/main/${repoPath}${suffix}`,
+        });
     }
     return baseLink(token);
 };

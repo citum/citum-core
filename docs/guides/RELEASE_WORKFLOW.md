@@ -55,6 +55,15 @@ Coverage-audit generation is not allowed to strand the release PR. If generation
 
 The post-lock fetch is required even though the workflow initially checks out the repository. A queued run retains the merge event's original commit, so using that checkout directly can make an older event replace a release branch that already contains newer merges.
 
+## Public documentation during release review
+
+For a change to bibliography data, style or locale options, document commands,
+or an integration API, use the
+[public documentation inventory](../architecture/audits/2026-12-27_PUBLIC_DOCS_COVERAGE.md)
+to find the owning guide. Update the guide and its example or documented limit
+in the same release. Run complete examples with the release candidate and
+check that the site's entry points reach them in the generated Pages artifact.
+
 ## Dependency security monitoring
 
 Dependency security uses two complementary channels:

@@ -73,6 +73,153 @@
                 </aside>
                 <div>
 
+            <section class="doc-section" id="contributor-roles">
+                <h2>Merge contributor roles and choose a primary credit</h2>
+                <p>Use a role list for one name list containing several kinds
+                of credits. A person recorded once with both roles can appear
+                once, with a combined label. A type-specific
+                <code>substitute.overrides</code> entry can promote that same
+                role list into the primary position. If the override is empty,
+                Citum tries the author and then the candidates in order.</p>
+                <p>Save this style as <code>credits.yaml</code> and render
+                <a href="https://github.com/citum/citum-core/blob/main/examples/cross-role-contributors.yaml">the audiovisual bibliography</a>.
+                The citation reads <code>Kenya Barris</code> and the
+                bibliography reads <code>Kenya Barris. Lemons</code>.
+                The citation template requests the merged list directly.</p>
+                <div class="workshop-block"><pre><code class="language-yaml" data-schema="style">info:
+  id: credit-example
+  title: Credit Example
+  default-locale: en-US
+options:
+  processing: author-date
+  substitute:
+    candidates: [editor, title]
+    overrides:
+      episode:
+        - contributor: [writer, director]
+citation:
+  template:
+    - contributor: [writer, director]
+      form: long
+      name-order: given-first
+      merge:
+        labels: none
+bibliography:
+  options:
+    separator: ". "
+  template:
+    - contributor: author
+      form: long
+      name-order: given-first
+    - title: primary</code></pre></div>
+                <div class="workshop-block"><pre><code>citum render refs -b examples/cross-role-contributors.yaml -s credits.yaml -m both -k barris-lemons-2017</code></pre></div>
+            </section>
+
+            <section class="doc-section" id="shortened-notes">
+                <h2>Shorten repeated notes</h2>
+                <p>Use <code>citation.template</code> for the first note and
+                <code>citation.subsequent</code> for later citations to the same
+                work. Use <a href="../bibliography-data.html#structured-titles">the title bibliography</a>
+                and save this style as <code>notes.yaml</code>.</p>
+                <div class="workshop-block"><pre><code class="language-yaml" data-schema="style">info:
+  id: short-note-example
+  title: Short Note Example
+  default-locale: en-US
+options:
+  processing: note
+  substitute: none
+citation:
+  delimiter: ", "
+  template:
+    - contributor: author
+      form: short
+    - title: primary
+  subsequent:
+    template:
+      - title: primary
+        form: short</code></pre></div>
+                <p>Save the following as <code>notes.djot</code>.</p>
+                <div class="workshop-block"><pre><code>First note [@rivers].
+
+Second note [@rivers].</code></pre></div>
+                <div class="workshop-block"><pre><code>citum render doc notes.djot -b titles.yaml -s notes.yaml -f plain</code></pre></div>
+                <div class="workshop-block"><pre><code>[^citum-auto-1]: Mapping Rivers: A Field Guide
+[^citum-auto-2]: Mapping Rivers</code></pre></div>
+                <p>Styles with a dedicated immediate-repeat template can render a
+                different result for that position.</p>
+            </section>
+
+            <section class="doc-section" id="reference-markers">
+                <h2>Use processor-assigned citation markers</h2>
+                <p>The processor assigns citation markers from
+                <code>label-mode</code>. In this example an empty citation
+                template leaves just the marker in text, while the bibliography
+                template supplies the text after the marker.</p>
+                <div class="workshop-block"><pre><code class="language-yaml" data-schema="style">info:
+  id: marker-example
+  title: Marker Example
+  default-locale: en-US
+options:
+  processing: label
+citation:
+  options:
+    label-mode: alphabetic
+    label-wrap: brackets
+  template: []
+bibliography:
+  options:
+    label-mode: alphabetic
+    label-wrap: brackets
+    label-separator: " "
+  template:
+    - title: primary</code></pre></div>
+                <p>Save this as <code>markers.yaml</code> and run
+                <code>citum render refs -b titles.yaml -s markers.yaml -m both -k rivers</code>.
+                The citation is <code>[Map24a]</code> and its bibliography entry
+                begins with <code>[Map24a]</code>. For <code>[1]</code> in both
+                places, set <code>processing: numeric</code> and change both
+                <code>label-mode</code> values to <code>numeric</code>.
+                See also the <a href="../../citation-modes.html">citation modes</a>.</p>
+                <p>With <code>styles/numeric-comp.yaml</code>, save the following
+                as <code>compound.yaml</code> and render it with
+                <a href="../bibliography-data.html#structured-titles">the title bibliography</a>.
+                The citation renders <code>[1a–b]</code>. The first item is
+                the head of the set, so list order matters.</p>
+                <div class="workshop-block"><pre><code class="language-yaml" data-schema="citation">- id: related-books
+  grouped: true
+  items: [{id: rivers}, {id: wetlands}]</code></pre></div>
+                <div class="workshop-block"><pre><code>citum render refs -b titles.yaml -s styles/numeric-comp.yaml -c compound.yaml -m cite</code></pre></div>
+                <p>A style needs <code>bibliography.options.compound-numeric</code>
+                to render compound bibliography output. For the citation and
+                bibliography in one processing run, pass the same citation list
+                to <a href="../citation-and-server.html#format-document"><code>format_document</code></a>.
+                A predeclared compound set takes precedence over a conflicting
+                <code>grouped</code> citation.</p>
+            </section>
+
+            <section class="doc-section" id="personal-communications">
+                <h2>Cite a personal communication</h2>
+                <p>Use <code>type: personal-communication</code> for a private
+                exchange. An author-date style such as APA can render the sender,
+                the localized term and the date in the citation and suppress the
+                bibliography entry. Other styles may print the recipient or
+                retain the bibliography entry.</p>
+                <div class="workshop-block"><pre><code class="language-yaml" data-schema="bib">references:
+  - id: exchange
+    class: monograph
+    type: personal-communication
+    author: {given: James, family: Oglethorpe}
+    contributors:
+      - roles: [recipient]
+        contributor: {name: the Trustees}
+    issued: "1733-01-13"</code></pre></div>
+                <p>Save the record as <code>communication.yaml</code> and run
+                <code>citum render refs -b communication.yaml -s apa-7th -m both -k exchange</code>.
+                The parenthetical citation is
+                <code>(J. Oglethorpe, personal communication, January 13, 1733)</code>
+                and the bibliography is empty.</p>
+            </section>
+
             <section class="doc-section" id="advanced-citations">
                 <div class="doc-section-header">
                     <h2>Advanced Citations</h2>
@@ -340,7 +487,7 @@ Hawking, S. (1988). A brief history of time. Bantam Books.
                         or JSON map at render time to replace journal titles, institutional names,
                         corporate authors, and other strings. Substitution applies after rendering, so any
                         style works without modification. See
-                        <a href="options.html#abbreviation-maps">Options &rarr; Document-level abbreviation maps</a>
+                        <a href="options.html#document-level-abbreviation-maps">Options &rarr; Document-level abbreviation maps</a>
                         for full configuration.
                     </p>
                 </div>

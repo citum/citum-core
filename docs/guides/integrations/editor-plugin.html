@@ -101,6 +101,9 @@ citum-server      # reads JSON-RPC from stdin, writes responses to stdout</code>
                     one round-trip. This example uses the embedded APA 7th style id, so it does not depend on the
                     client's working directory.
                 </p>
+                <p>For individual edits, keep an
+                <a href="../citation-and-server.html#editor-sessions">incremental session</a>
+                open and use the mutation result to refresh the affected document.</p>
             </div>
             <div class="workshop-block">
                 <div class="workshop-label">Request (one line in actual use; pretty-printed here)</div>
@@ -168,7 +171,7 @@ citum-server      # reads JSON-RPC from stdin, writes responses to stdout</code>
                 <h2>3. A working Node client</h2>
                 <p>
                     Spawn <code>citum-server</code>, write one request, read one response. The fixture under
-                    <a href="fixtures/">guides/integrations/fixtures/</a> is what produced the response above &mdash;
+                    <a href="https://github.com/citum/citum-core/tree/main/docs/guides/integrations/fixtures/">guides/integrations/fixtures/</a> is what produced the response above &mdash;
                     you can run this verbatim against a local install.
                 </p>
             </div>

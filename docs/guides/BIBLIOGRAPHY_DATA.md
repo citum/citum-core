@@ -232,6 +232,90 @@ and `event`, for an associated conference, performance, or other event. The
 available relation fields depend on the reference class; consult the field
 reference before adding one.
 
+<a id="annotated-dates"></a>
+
+## Calendar date annotations
+
+Use an EDTF `value` for the date and put source-calendar wording in
+`note`. Citum uses `value` for sorting and disambiguation. The `note` is
+text supplied by the bibliography author. Save this example as `dates.yaml`.
+
+```yaml
+references:
+  - id: almanac
+    class: monograph
+    type: book
+    title: City Almanac
+    issued:
+      value: "1947"
+      note: "民國三十六年"
+```
+
+A style can print the note after the formatted date with
+[`dates.note-wrap`](style-authoring/options.html#calendar-date-annotations).
+
+<a id="multilingual-titles"></a>
+
+## Multilingual titles
+
+Record the original text and tag its language. Use BCP 47 tags to identify
+transliterations and translations. Each alternative carries its own text.
+Save this example as `multilingual.yaml`.
+
+```yaml
+references:
+  - id: snow
+    class: monograph
+    type: book
+    language: ja
+    title:
+      original: 雪国
+      lang: ja
+      transliterations:
+        ja-Latn: Yukiguni
+      translations:
+        en: Snow Country
+    author:
+      - original:
+          family: 川端
+          given: 康成
+        lang: ja
+        sort-as: Kawabata
+    issued: "1948-01-15"
+  - id: berlin
+    class: monograph
+    type: book
+    language: de
+    title: Berliner Mauer
+    author: {family: Lehmann, given: Anna}
+    issued: "1990-01-15"
+```
+
+`sort-as` on a multilingual contributor gives a hidden sort key when the
+style uses romanized sorting. Put the contributor's name parts under
+`original` to use this shape. Title display, bibliography order, and the language of
+labels are controlled independently. See the
+[multilingual style example](style-authoring/locales.html#multilingual-references).
+
+<a id="import-and-export"></a>
+
+## Import and export references
+
+Use `citum convert refs input.bib -o references.yaml` to inspect a native
+copy of an imported bibliography. The file formats carry different metadata.
+
+| Format | Import | Export from Citum |
+| --- | --- | --- |
+| Citum YAML, JSON, CBOR | Reads native models, including structured titles, annotated dates, explicit roles, and work relations. | Use these formats to preserve those structures. |
+| BibLaTeX (`.bib`) | Combines explicit `title` and `subtitle`. See the [field mapping](../reference/BIBLATEX_MAPPING.md) for the other fields read. | Writes a flattened `title`, author, year, and DOI where available. Entries are emitted as article, incollection, or book. |
+| CSL-JSON | Uses the [type mapping](../reference/generated/CSL_JSON_MAPPING.md) and the title-splitting rule above. | Writes a flattened `title` and year-only `issued`. A chapter or journal article can carry a `container-title` string. Check the output before round-tripping richer relations or contributor roles. |
+| RIS (`.ris`) | Reads tags such as `TI` for title, `AU` for author, `PY` for year, and `DO` for DOI. | Writes those fields where available. `TI` contains a flattened title and `PY` contains the year. |
+
+For supported input and output formats, run `citum convert refs --help`.
+A CSL XML style is a separate input. Use the
+[style migration workflow](style-authoring-skill.html) for its formatting
+rules.
+
 ## Validate, then render
 
 Validate a native bibliography before rendering it:
