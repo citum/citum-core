@@ -140,6 +140,8 @@ For stdio, send one compact JSON object per line to `citum-server`:
 printf '%s\n' "$(jq -c . render-citation.json)" | citum-server
 ```
 
+<a id="format-document"></a>
+
 ## Format a complete document
 
 This request uses the tagged `style` and `refs` forms accepted by
@@ -236,6 +238,43 @@ If the response includes warnings, treat them as diagnostics rather than
 assuming that the rendered strings are invalid. Unknown reference IDs and
 unsupported input fields are reported through the warning list where the
 request can still be processed.
+
+<a id="editor-sessions"></a>
+
+## Keep an editor session open
+
+Use an incremental session when an editor updates individual citation
+occurrences. Use the `format_document` examples above for a complete
+document or a one-shot render.
+
+From a citum-core checkout, send each line below to the **same** running
+`citum-server` process over stdio. The commands open a session, load two books, add a citation, include
+the second book in the bibliography only, then close the session.
+
+```sh
+citum-server <<'JSONL'
+{"id":1,"method":"open_session","params":{"style":{"kind":"path","value":"styles/embedded/apa-7th.yaml"},"output_format":"plain"}}
+{"id":2,"method":"put_references","params":{"refs":{"hawking":{"id":"hawking","class":"monograph","type":"book","title":"A Brief History of Time","author":[{"family":"Hawking","given":"Stephen"}],"issued":"1988"},"kuhn":{"id":"kuhn","class":"monograph","type":"book","title":"The Structure of Scientific Revolutions","author":[{"family":"Kuhn","given":"Thomas S."}],"issued":"1962"}}}}
+{"id":3,"method":"insert_citation","params":{"citation":{"id":"cite-1","items":[{"id":"hawking"}]}}}
+{"id":4,"method":"set_nocite","params":{"nocite":["kuhn"]}}
+{"id":5,"method":"close_session","params":{}}
+JSONL
+```
+
+`insert_citation` returns `(Hawking, 1988)` in `affected_citations`.
+`set_nocite` returns both bibliography entries and an empty
+`affected_citations` list because this change adds no in-text citation.
+To edit an occurrence, use its citation ID with `update_citation` or
+`delete_citation`. Apply the returned citation changes by ID and refresh
+the bibliography. An edit can affect numbering or disambiguation
+elsewhere in the document.
+
+For HTTP, send the same JSON-RPC messages to `/rpc` and pass the returned
+`session_id` in each subsequent request. Stdio uses one implicit session per
+process. HTTP supports multiple sessions and expires idle sessions after
+30 minutes. The published server schema covers the stateless methods.
+For session request fields, see the
+[server method reference](https://github.com/citum/citum-core/blob/main/crates/citum-server/README.md#session-api).
 
 ## Validate and integrate
 

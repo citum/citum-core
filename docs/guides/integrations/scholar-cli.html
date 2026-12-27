@@ -121,6 +121,23 @@ Multi-cite: [@kuhn1962; @watson1953, ch. 2].</code></pre>
             </p>
         </section>
 
+        <section class="doc-section" id="bibliography-only">
+            <div class="doc-section-header">
+                <h2>Include a work in the bibliography only</h2>
+                <p>Use <code>nocite</code> in a
+                <a href="../citation-and-server.html#editor-sessions">JSON-RPC session</a>
+                or a <code>format_document</code> API request. For example,
+                <code>"nocite": ["kuhn"]</code> includes the reference with ID
+                <code>kuhn</code> without inserting an in-text citation.
+                Citum's Markdown CLI path does not read Pandoc's
+                <code>nocite</code> front matter.</p>
+                <p>For a standalone bibliography of a selected reading list,
+                run the command below. This writes the bibliography separately
+                from the manuscript.</p>
+            </div>
+            <div class="workshop-block"><pre><code>citum render refs -b examples/references.json -s apa-7th -m bib -k kuhn1962,watson1953</code></pre></div>
+        </section>
+
         <section class="doc-section">
             <div class="doc-section-header">
                 <h2>3. Other output formats</h2>
@@ -141,9 +158,10 @@ typst compile paper.typ paper.pdf</code></pre>
             <div class="doc-section-header">
                 <h2>4. Coming from BibTeX or CSL-JSON</h2>
                 <p>
-                    Convert an existing bibliography to Citum's native YAML once, then point at it. <code>citum
-                    render</code> reads BibLaTeX and CSL-JSON directly; converting first is only useful if you want
-                    to edit the references by hand.
+                    Convert an existing bibliography to native YAML when you want to inspect
+                    the imported fields or use it with <code>render refs</code>.
+                    See <a href="../bibliography-data.html#import-and-export">import and export</a>
+                    for field mappings and round-trip limits.
                 </p>
             </div>
             <div class="workshop-block">
@@ -160,7 +178,7 @@ citum convert refs legacy.json --from csl-json -o refs.yaml</code></pre>
                 <h2>Reproduce this recipe</h2>
                 <p>
                     The exact fixture used to verify these commands lives in
-                    <a href="../../examples/">examples/</a> in the repo root: <code>manuscript.md</code>,
+                    <a href="https://github.com/citum/citum-core/tree/main/examples">examples/</a> in the repo root: <code>manuscript.md</code>,
                     <code>manuscript.djot</code>, and <code>references.json</code>. Run any of
                     the commands above from the repo root.
                 </p>

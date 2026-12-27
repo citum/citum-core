@@ -9,7 +9,7 @@ tags:
     - schema
     - dx
 created_at: 2026-10-27T12:54:50Z
-updated_at: 2026-10-27T12:54:50Z
+updated_at: 2026-12-27T12:59:26Z
 ---
 
 ## Goal
@@ -26,6 +26,10 @@ The October 2026 audit found 19 style, 8 locale, and 13 server property paths wi
 - [ ] Examples are validated against the corresponding published schema.
 - [ ] Generated HTML, links, and live deployment are verified.
 - [ ] Child tasks are completed and archived.
+
+## Public docs coverage inventory
+
+Use `docs/architecture/audits/2026-12-27_PUBLIC_DOCS_COVERAGE.md` during release review. It records the public guide, baseline evidence, and example or limitation for each audited feature area.
 
 ## Structured title documentation
 

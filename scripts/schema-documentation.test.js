@@ -160,6 +160,60 @@ test('bibliography guide YAML blocks validate against the published schema', () 
     });
 });
 
+test('bibliography guide uses the multilingual name shape for romanized sorting', () => {
+    const markdown = fs.readFileSync(GUIDE_PATH, 'utf8');
+    const examples = [...markdown.matchAll(/```yaml\n([\s\S]*?)```/g)]
+        .flatMap(([, block]) => yaml.load(block).references);
+    const contributor = examples.find(({ id }) => id === 'snow')?.author?.[0];
+    const schema = loadBibSchema();
+    const validate = schemaValidator({
+        $schema: schema.$schema,
+        $defs: schema.$defs,
+        $ref: '#/$defs/MultilingualName',
+    });
+    assertValidSchema(validate, contributor, 'romanized sort example contributor');
+    assert.equal(contributor['sort-as'], 'Kawabata');
+});
+
+test('complete HTML authoring recipes validate against published schemas', () => {
+    const schemas = { bib: BIB_SCHEMA_PATH, citation: CITATION_SCHEMA_PATH, style: STYLE_SCHEMA_PATH };
+    const validators = Object.fromEntries(
+        Object.entries(schemas).map(([kind, file]) => [kind, schemaValidator(loadSchema(file))])
+    );
+    for (const page of ['options.html', 'locales.html', 'advanced-examples.html']) {
+        const file = path.join(ROOT, 'docs/guides/style-authoring', page);
+        const html = fs.readFileSync(file, 'utf8');
+        const blocks = [...html.matchAll(/<code class="language-yaml" data-schema="([^"]+)">([\s\S]*?)<\/code>/g)];
+        assert.ok(blocks.length > 0, `expected schema-labeled YAML examples in ${page}`);
+        for (const [, kind, source] of blocks) {
+            assert.ok(validators[kind], `unknown schema ${kind} in ${page}`);
+            assertValidSchema(validators[kind], yaml.load(source), `${page} ${kind} example`);
+        }
+    }
+});
+
+test('editor session walkthrough embeds valid bibliography and citation data', () => {
+    const markdown = fs.readFileSync(CITATION_SERVER_GUIDE_PATH, 'utf8');
+    const block = markdown.match(/citum-server <<'JSONL'\n([\s\S]*?)\nJSONL/);
+    assert.ok(block, 'expected a single-process JSONL session example');
+    const requests = block[1].split('\n').map((line) => JSON.parse(line));
+    assert.deepEqual(requests.map(({ method }) => method), [
+        'open_session', 'put_references', 'insert_citation', 'set_nocite', 'close_session',
+    ]);
+    const [, references, citations, nocite] = requests;
+    assertValidSchema(
+        bibliographyValidator(),
+        { references: Object.values(references.params.refs) },
+        'session bibliography'
+    );
+    assertValidSchema(
+        schemaValidator(loadSchema(CITATION_SCHEMA_PATH)),
+        [citations.params.citation],
+        'session citation'
+    );
+    assert.ok(nocite.params.nocite.every((id) => Object.hasOwn(references.params.refs, id)));
+});
+
 test('data-model fixtures validate against the published schema', () => {
     const examplesDir = path.join(ROOT, 'examples/data-model');
     const files = fs.readdirSync(examplesDir).filter((file) => file.endsWith('.yaml')).sort();

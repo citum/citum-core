@@ -27,7 +27,7 @@ Every Citum style file contains four top-level sections: metadata, options, cita
 ### Minimal Style Skeleton
 
 ```yaml
-# yaml-language-server: $schema=https://citum.github.io/citum-core/schemas/style.json
+# yaml-language-server: $schema=https://docs.citum.org/schemas/style.json
 
 info:
   title: "My Style Name"
@@ -421,7 +421,7 @@ specifically does *not* want the built-in book/thesis/report grouping.
 Each category accepts the same fields as a title component's rendering
 options (`emph`, `strong`, `quote`, `text-case`), plus `locale-overrides`
 for per-language variants. See the
-[style schema](https://citum.github.io/citum-core/schemas/style.json) for
+[style schema](https://docs.citum.org/schemas/style.json) for
 the full field list, and
 [`TYPED_TITLE_MAPPING.md`](../specs/TYPED_TITLE_MAPPING.md) for the
 underlying rules.
@@ -1164,23 +1164,16 @@ bibliography:
 
 ## [list] Reference Types
 
-References use a `class` (top-level discriminator) and `type` (subtype). In styles, use the `type` value as keys under `type-variants`.
+A native reference uses a `class` and, for structural classes, a `type`.
+For example, a journal article uses `class: serial-component` and
+`type: article` in the bibliography. Use `article-journal` under
+`type-variants` to format that item in a style. A book uses `book` in both
+places. See the [generated native field reference](../reference/generated/data-model-fields.html)
+for input classes and types and the [CSL-JSON mapping](../reference/generated/csl-json-mapping.html)
+for corresponding legacy types.
 
-| Class | Types |
-|---|---|
-| Monograph | `book`, `manual`, `report`, `thesis`, `webpage`, `post`, `interview`, `manuscript`, `document` |
-| Collection | `anthology`, `proceedings`, `edited-book`, `edited-volume` |
-| Component | `chapter`, `article-journal`, `article-magazine`, `article-newspaper`, `broadcast`, `post` |
-| Standalone | `legal-case`, `statute`, `treaty`, `hearing`, `regulation`, `brief`, `patent`, `dataset`, `standard`, `software` |
-
-> [!TIP]
-> **Using Type Values in type-variants**
-> - Use the `type` value (e.g., `article-journal`, `book`) in `type-variants:`.
-> - The special keyword `default` also works.
-> - There is no wildcard selector. A type with no entry renders the section
->   `template:`, which is also the implicit parent of every variant that omits
->   `extends`.
-> - For components, parents are embedded under the `parent:` key.
+A type with no matching variant uses the section template. In native
+records, use `container` for the parent work.
 
 ## [code] Complete Examples
 
