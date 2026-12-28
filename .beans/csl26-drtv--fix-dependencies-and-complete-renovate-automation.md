@@ -5,7 +5,7 @@ status: in-progress
 type: bug
 priority: high
 created_at: 2026-11-14T17:01:18Z
-updated_at: 2026-12-24T19:26:29Z
+updated_at: 2026-12-28T19:59:21Z
 ---
 
 Patch four affected lockfile packages and repair Renovate configuration and future update coverage.
@@ -148,3 +148,12 @@ Keep Cargo pending a matched all-feature CI comparison.
 PR #1351 passed Clippy and exposed a rustdoc failure in the legacy
 parser. Link model::Style explicitly to crate::model::Style. Workspace
 documentation with all features and just pre-commit both passed locally.
+
+
+## Release PR Renovate validator
+
+PR #1350 failed before validation when npm could not resolve
+`@aws-sdk/xml-builder@^3.972.46`. Run strict validation in Renovate
+44.239.1’s official digest-pinned image with networking disabled.
+
+- [ ] Verify hosted Renovate validation on the release PR.
