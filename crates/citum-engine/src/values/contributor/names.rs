@@ -1064,7 +1064,7 @@ pub(crate) fn short_citation_name(
         return Cow::Borrowed(literal);
     }
 
-    let family = name.family.as_deref().unwrap_or("");
+    let family = name.family_or_literal();
     match name
         .non_dropping_particle
         .as_deref()
@@ -1108,7 +1108,7 @@ pub(crate) fn format_single_name(
     // `display-as-sort: first` in the config limits inversion to the first name
     // even when the template requests `name-order: family-first` for all names.
     let inverted = is_inverted_name_order(index, ctx);
-    let assembly_order = name_assembly_order(inverted, script_config, ctx);
+    let assembly_order = name_assembly_order(inverted && !family.is_empty(), script_config, ctx);
 
     // Resolve name memory first so a later short form can still expand to disambiguate.
     let remembered_form = match (
@@ -1137,10 +1137,7 @@ pub(crate) fn format_single_name(
     };
 
     match effective_form {
-        ContributorForm::FamilyOnly => {
-            // FamilyOnly form strictly outputs literally just the family name without non-dropping particles.
-            family.to_string()
-        }
+        ContributorForm::FamilyOnly => name.family_or_literal().to_string(),
         ContributorForm::Short => {
             short_citation_name(name, ctx.use_personal_short_name).into_owned()
         }
@@ -1157,8 +1154,11 @@ pub(crate) fn format_single_name(
                 family.to_string()
             };
 
-            let given_part =
-                resolve_given_part(given, ctx, expand_given_names, expand_given_names_full);
+            let given_part = if family.is_empty() {
+                given.to_string()
+            } else {
+                resolve_given_part(given, ctx, expand_given_names, expand_given_names_full)
+            };
 
             // Construct particle part (dropping + demoted non-dropping)
             let mut particle_part = String::new();

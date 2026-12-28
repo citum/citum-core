@@ -540,6 +540,43 @@ when that work is the citee, not a fully modeled release hierarchy.
 | `note` | RichText |  | Freeform note about the work. |
 | `identifiers` | SupplementaryIdentifiers |  | Extensible standardized identifiers without dedicated Citum fields. |
 
+## Contributor names
+
+### SimpleName
+
+An indivisible credit such as a mononym or an organization.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `name` | MultilingualString | yes | The name as credited, without parsing it into parts. |
+| `location` | Place |  | Geographic place associated with the name. |
+| `short-name` | string |  | Short form of the name (e.g., abbreviation or shortened form). |
+
+### StructuredName
+
+A personal name with a given name, family name, or both.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `given` | MultilingualString |  | The contributor's given name. |
+| `family` | MultilingualString |  | The contributor's family name. |
+| `short-name` | string |  | Optional name to render in short-form citations. |
+| `suffix` | string |  | A name suffix such as Jr. or III. |
+| `dropping-particle` | string |  | A particle omitted when the family name appears alone. |
+| `non-dropping-particle` | string |  | A particle retained with the family name in short citations. |
+
+### MultilingualName
+
+Holistic multilingual name representation.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `original` | StructuredName | yes | The name in its original script. |
+| `lang` | LangID |  | ISO 639/BCP 47 language code for the original name. |
+| `sort-as` | string |  | Hidden whole-name key used only for bibliography sorting. |
+| `transliterations` | map<string, StructuredName> |  | Transliterations/Transcriptions of the name. |
+| `translations` | map<string, StructuredName> |  | Translations of the name. |
+
 ## Closed Vocabularies
 
 ### AudioVisualType

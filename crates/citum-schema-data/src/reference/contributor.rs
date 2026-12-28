@@ -61,12 +61,12 @@ pub struct MultilingualName {
     pub translations: std::collections::HashMap<crate::reference::types::LangID, StructuredName>,
 }
 
-/// A simple name is just a string, with an optional location.
+/// An indivisible credit such as a mononym or an organization.
 #[derive(Debug, Deserialize, Serialize, Clone, PartialEq)]
 #[cfg_attr(feature = "schema", derive(JsonSchema))]
 #[cfg_attr(feature = "bindings", derive(Type))]
 pub struct SimpleName {
-    /// Institutional or organization name.
+    /// The name as credited, without parsing it into parts.
     pub name: MultilingualString,
     /// Geographic place associated with the name.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -76,25 +76,111 @@ pub struct SimpleName {
     pub short_name: Option<String>,
 }
 
-/// A structured name is a name broken down into its constituent parts.
-#[derive(Debug, Deserialize, Serialize, Clone, Default, PartialEq)]
+/// A personal name with a given name, family name, or both.
+#[derive(Debug, Clone, Default, PartialEq)]
 #[cfg_attr(feature = "schema", derive(JsonSchema))]
+#[cfg_attr(feature = "schema", schemars(extend("anyOf" = [
+    {"required": ["given"]}, {"required": ["family"]}
+])))]
 #[cfg_attr(feature = "bindings", derive(Type))]
-#[serde(rename_all = "kebab-case")]
+#[cfg_attr(
+    any(feature = "schema", feature = "bindings"),
+    serde(rename_all = "kebab-case")
+)]
 pub struct StructuredName {
     /// The contributor's given name.
+    #[cfg_attr(
+        any(feature = "schema", feature = "bindings"),
+        serde(default, skip_serializing_if = "empty_part")
+    )]
     pub given: MultilingualString,
     /// The contributor's family name.
+    #[cfg_attr(
+        any(feature = "schema", feature = "bindings"),
+        serde(default, skip_serializing_if = "empty_part")
+    )]
     pub family: MultilingualString,
     /// Optional name to render in short-form citations.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(
+        any(feature = "schema", feature = "bindings"),
+        serde(skip_serializing_if = "Option::is_none")
+    )]
     pub short_name: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    /// A name suffix such as Jr. or III.
+    #[cfg_attr(
+        any(feature = "schema", feature = "bindings"),
+        serde(skip_serializing_if = "Option::is_none")
+    )]
     pub suffix: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    /// A particle omitted when the family name appears alone.
+    #[cfg_attr(
+        any(feature = "schema", feature = "bindings"),
+        serde(skip_serializing_if = "Option::is_none")
+    )]
     pub dropping_particle: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    /// A particle retained with the family name in short citations.
+    #[cfg_attr(
+        any(feature = "schema", feature = "bindings"),
+        serde(skip_serializing_if = "Option::is_none")
+    )]
     pub non_dropping_particle: Option<String>,
+}
+
+fn empty_part(part: &MultilingualString) -> bool {
+    matches!(part, MultilingualString::Simple(value) if value.is_empty())
+}
+
+// Borrow fields when saving and own them when loading.
+#[derive(Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+struct NameParts<M, S> {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    given: Option<M>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    family: Option<M>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    short_name: Option<S>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    suffix: Option<S>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    dropping_particle: Option<S>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    non_dropping_particle: Option<S>,
+}
+
+impl Serialize for StructuredName {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        let given = (!empty_part(&self.given)).then_some(&self.given);
+        // Keep one placeholder for all-empty legacy records so they never become {}.
+        let family = (given.is_none() || !empty_part(&self.family)).then_some(&self.family);
+        NameParts {
+            given,
+            family,
+            short_name: self.short_name.as_deref(),
+            suffix: self.suffix.as_deref(),
+            dropping_particle: self.dropping_particle.as_deref(),
+            non_dropping_particle: self.non_dropping_particle.as_deref(),
+        }
+        .serialize(serializer)
+    }
+}
+
+impl<'de> Deserialize<'de> for StructuredName {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        // Contributor is untagged. Defaulting both parts would swallow multilingual wrappers.
+        let parts = NameParts::deserialize(deserializer)?;
+        if parts.given.is_none() && parts.family.is_none() {
+            return Err(serde::de::Error::custom("expected a given or family name"));
+        }
+        Ok(Self {
+            given: parts.given.unwrap_or_default(),
+            family: parts.family.unwrap_or_default(),
+            short_name: parts.short_name,
+            suffix: parts.suffix,
+            dropping_particle: parts.dropping_particle,
+            non_dropping_particle: parts.non_dropping_particle,
+        })
+    }
 }
 
 /// A list of contributors.
@@ -136,9 +222,7 @@ impl Contributor {
     pub fn name(&self) -> Option<String> {
         match self {
             Contributor::SimpleName(n) => Some(n.name.to_string()),
-            Contributor::Multilingual(m) => {
-                Some(format!("{} {}", m.original.given, m.original.family))
-            }
+            Contributor::Multilingual(m) => Some(m.original.to_string()),
             _ => None,
         }
     }
@@ -170,14 +254,26 @@ pub struct FlatName {
 }
 
 impl FlatName {
+    /// Return the family or literal name, falling back to a sole given name.
     pub fn family_or_literal(&self) -> &str {
-        if let Some(ref f) = self.family {
-            f
-        } else if let Some(ref l) = self.literal {
-            l
-        } else {
-            ""
+        self.family
+            .as_deref()
+            .filter(|s| !s.is_empty())
+            .or(self.literal.as_deref())
+            .or(self.given.as_deref())
+            .unwrap_or_default()
+    }
+}
+
+impl fmt::Display for StructuredName {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        if empty_part(&self.family) {
+            return self.given.fmt(f);
         }
+        if empty_part(&self.given) {
+            return self.family.fmt(f);
+        }
+        write!(f, "{} {}", self.given, self.family)
     }
 }
 
@@ -185,8 +281,8 @@ impl fmt::Display for Contributor {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Contributor::SimpleName(n) => write!(f, "{}", n.name),
-            Contributor::StructuredName(n) => write!(f, "{} {}", n.given, n.family),
-            Contributor::Multilingual(m) => write!(f, "{} {}", m.original.given, m.original.family),
+            Contributor::StructuredName(n) => n.fmt(f),
+            Contributor::Multilingual(m) => m.original.fmt(f),
             Contributor::ContributorList(l) => write!(f, "{}", l),
         }
     }
