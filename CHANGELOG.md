@@ -5,6 +5,46 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.86.0] - 2026-12-28
+
+### Bug Fixes
+
+**ci**
+
+- Resolve rust 1.101 clippy failures ([`d43c234`](https://github.com/citum/citum-core/commit/d43c2345c6ce0601185650ae1a872d7d72b47b13))
+
+
+**tooling**
+
+- Serialize routine renovate prs ([`fde3e28`](https://github.com/citum/citum-core/commit/fde3e2860f80b0f1581f282639fe9e7998f789ce))
+
+
+
+### Documentation
+
+**migrate**
+
+- Resolve the parser style link ([`1765c03`](https://github.com/citum/citum-core/commit/1765c036fdb4d0d67644306302c986784f937f11))
+
+
+**schema**
+
+- Specify personal name sort keys ([`9b2ac4a`](https://github.com/citum/citum-core/commit/9b2ac4ae849d0bad510b9d5c2160284de8eb6fa4))
+
+
+
+### Features
+
+**engine**
+
+- Honor explicit bibliography keys ([`0972012`](https://github.com/citum/citum-core/commit/0972012df36c06b18cb450ae60110a978f305cac))
+
+
+**schema**
+
+- Allow one-part personal names ([`df37910`](https://github.com/citum/citum-core/commit/df37910fe97847ef7467b8dc62365f5de450a803))
+
+
 ## [Unreleased]
 
 ### Changed
