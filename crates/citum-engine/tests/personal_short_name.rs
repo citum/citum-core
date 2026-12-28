@@ -522,3 +522,101 @@ references:
         ["Björk", "Dora", "Smith"]
     );
 }
+
+#[rstest]
+#[case::given("given: Ásta")]
+#[case::family("family: Smith")]
+fn explicit_key_round_trips_on_one_part_names(#[case] part: &str) {
+    let yaml = format!("{part}\nsort-as: Alpha");
+    let name: StructuredName = serde_yaml::from_str(&yaml).unwrap();
+    assert_eq!(name.sort_as.as_deref(), Some("Alpha"));
+    let data = serde_json::to_value(&name).unwrap();
+    assert_eq!(
+        data,
+        serde_yaml::from_str::<serde_json::Value>(&yaml).unwrap()
+    );
+    assert_eq!(
+        serde_json::from_value::<StructuredName>(data).unwrap(),
+        name
+    );
+}
+
+#[rstest]
+#[case::plain("author: {family: Zulu, given: Zoe, sort-as: Alpha}")]
+#[case::original(
+    "author: {original: {family: Zulu, sort-as: Alpha}, transliterations: {Latn: {family: Zebra}}}"
+)]
+#[case::whole("author: {original: {family: Zulu, sort-as: Zebra}, sort-as: Alpha}")]
+#[case::literal("author: {name: {original: Zulu, sort-as: Alpha}}")]
+#[case::part("author: {family: {original: Zulu, sort-as: Alpha}}")]
+#[case::editor("editor: {family: Zulu, sort-as: Alpha}")]
+#[case::coauthor("author: [{family: Miller}, {family: Zulu, sort-as: Alpha}]")]
+fn explicit_filing_key_reverses_order_in_both_modes(#[case] credit: &str) {
+    let peer = if credit.starts_with("author: [") {
+        "[{family: Miller}, {family: Smith}]"
+    } else {
+        "{family: Smith}"
+    };
+    let references = format!(
+        r#"
+references:
+- id: keyed
+  class: monograph
+  type: book
+  {credit}
+  issued: '2012'
+- id: peer
+  class: monograph
+  type: book
+  author: {peer}
+  issued: '2013'
+"#
+    );
+    for mode in ["uniform", "romanized"] {
+        let style = STYLE.replace("romanized", mode);
+        for (key, expected) in [("Alpha", ["keyed", "peer"]), ("'  '", ["peer", "keyed"])] {
+            let processor = processor(&style, &references.replace("Alpha", key));
+            let entries = processor.process_references().bibliography;
+            assert_eq!(
+                entries.iter().map(|e| e.id.as_str()).collect::<Vec<_>>(),
+                expected
+            );
+        }
+    }
+}
+
+#[test]
+fn different_filing_keys_preserve_author_identity_and_order_suffixes() {
+    let references = r#"
+references:
+- id: later
+  class: monograph
+  type: book
+  author: {family: Smith, given: Jane, sort-as: Zulu}
+  title: Apple
+  issued: '2001'
+- id: earlier
+  class: monograph
+  type: book
+  author: {family: Smith, given: Jane, sort-as: Alpha}
+  title: Zebra
+  issued: '2001'
+"#;
+    let processor = processor(&STYLE.replace("romanized", "uniform"), references);
+    assert_eq!(
+        cite(&processor, CitationMode::NonIntegral, &["earlier"]),
+        "(Smith 2001a)"
+    );
+    assert_eq!(
+        cite(&processor, CitationMode::NonIntegral, &["later"]),
+        "(Smith 2001b)"
+    );
+    let entries = processor.process_references().bibliography;
+    assert_eq!(
+        entries
+            .iter()
+            .map(|e| (e.id.as_str(), e.template.first().unwrap().value.as_str()))
+            .collect::<Vec<_>>(),
+        [("earlier", "Jane Smith"), ("later", "Jane Smith")]
+    );
+}

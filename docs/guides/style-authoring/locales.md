@@ -147,6 +147,6 @@ citum render refs -b multilingual.yaml -s multilingual-style.yaml -m bib --show-
 [berlin] Berliner Mauer, Januar
 ```
 
-Romanized author sorting reads the contributor's `sort-as` key `Kawabata`, which places this entry before `Lehmann`. To group by script, set `bibliography.options.sort-partitioning` to `{ by: script, mode: sort-and-sections }` and configure `order` and `headings` for the scripts in your bibliography. With a romanized sort key, the key can route an entry to a Latin partition. Use `by: language` to group by the declared item language.
+Default and romanized sorting both read the contributor's `sort-as` key `Kawabata`, which places this entry before `Lehmann`. To group by script, set `bibliography.options.sort-partitioning` to `{ by: script, mode: sort-and-sections }` and configure `order` and `headings` for the scripts in your bibliography. The original script determines the partition. Filing keys order entries within it. Use `by: language` to group by the declared item language.
 
 `term-locale: item` uses the item's language for words such as contributor labels and month names when a matching locale is available. Style typography such as quotation marks stays with `en-US`. Here, the translated title appears beside a Japanese month name, while the German item uses `Januar`. See the [term locale rules](../../specs/PER_ITEM_TERM_LOCALE.md) for fallbacks and per-locale bibliography branches.

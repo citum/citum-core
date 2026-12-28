@@ -143,20 +143,17 @@ references:
     class: monograph
     type: book
     author:
-      original:
-        given: Ásta Kristjana
-        family: Sveinsdóttir
-        short-name: Ásta
-      lang: is
-      sort-as: Asta
+      given: Ásta Kristjana
+      family: Sveinsdóttir
+      short-name: Ásta
+      sort-as: Ásta Kristjana Sveinsdóttir
     issued: "2012"
 ```
 
 A citation that uses `form: short` can render `(Ásta 2012)` for a work issued
 in 2012. A bibliography that uses full, given-first names prints
-`Ásta Kristjana Sveinsdóttir`. To file this entry under A, use
-`options.sorting.multilingual: romanized` in the style so Citum reads the
-`sort-as` key. [Personal short names](../specs/PERSONAL_SHORT_NAME.md)
+`Ásta Kristjana Sveinsdóttir`. The filing key places this entry under
+Ásta in both default and romanized sorting. [Personal short names](../specs/PERSONAL_SHORT_NAME.md)
 
 ## Related works
 
@@ -291,9 +288,8 @@ references:
     issued: "1990-01-15"
 ```
 
-`sort-as` on a multilingual contributor gives a hidden sort key when the
-style uses romanized sorting. Put the contributor's name parts under
-`original` to use this shape. Title display, bibliography order, and the language of
+A multilingual contributor’s `sort-as` overrides the key on `original`.
+Romanized sorting can use a transliteration when no explicit key applies. Title display, bibliography order, and the language of
 labels are controlled independently. See the
 [multilingual style example](style-authoring/locales.html#multilingual-references).
 

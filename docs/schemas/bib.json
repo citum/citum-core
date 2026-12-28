@@ -4013,6 +4013,13 @@
           "description": "The contributor's family name.",
           "$ref": "#/$defs/MultilingualString"
         },
+        "sort-as": {
+          "description": "Complete filing key for this contributor, used only for sorting.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "short-name": {
           "description": "Optional name to render in short-form citations.",
           "type": [

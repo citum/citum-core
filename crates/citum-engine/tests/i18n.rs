@@ -765,6 +765,7 @@ fn given_combined_mode_without_transliteration_when_resolving_then_original_and_
 
 fn given_a_simple_structured_name_when_resolved_then_the_name_parts_are_preserved() {
     let name = Contributor::StructuredName(StructuredName {
+        sort_as: None,
         short_name: None,
         given: MultilingualString::Simple("John".to_string()),
         family: MultilingualString::Simple("Smith".to_string()),
@@ -784,6 +785,7 @@ fn given_a_multilingual_name_with_requested_script_when_resolved_then_the_transl
  {
     let name = Contributor::Multilingual(MultilingualName {
         original: StructuredName {
+            sort_as: None,
             short_name: None,
             given: MultilingualString::Simple("Лев".to_string()),
             family: MultilingualString::Simple("Толстой".to_string()),
@@ -798,6 +800,7 @@ fn given_a_multilingual_name_with_requested_script_when_resolved_then_the_transl
             map.insert(
                 "Latn".to_string(),
                 StructuredName {
+                    sort_as: None,
                     short_name: None,
                     given: MultilingualString::Simple("Leo".to_string()),
                     family: MultilingualString::Simple("Tolstoy".to_string()),
@@ -828,6 +831,7 @@ fn given_a_multilingual_name_with_a_script_prefix_match_when_resolved_then_the_m
  {
     let name = Contributor::Multilingual(MultilingualName {
         original: StructuredName {
+            sort_as: None,
             short_name: None,
             given: MultilingualString::Simple("Лев".to_string()),
             family: MultilingualString::Simple("Толстой".to_string()),
@@ -842,6 +846,7 @@ fn given_a_multilingual_name_with_a_script_prefix_match_when_resolved_then_the_m
             map.insert(
                 "ru-Latn-alalc97".to_string(),
                 StructuredName {
+                    sort_as: None,
                     short_name: None,
                     given: MultilingualString::Simple("Lev".to_string()),
                     family: MultilingualString::Simple("Tolstoi".to_string()),
@@ -873,6 +878,7 @@ fn given_a_multilingual_name_without_transliterations_when_resolved_then_the_ori
 {
     let name = Contributor::Multilingual(MultilingualName {
         original: StructuredName {
+            sort_as: None,
             short_name: None,
             given: MultilingualString::Simple("Лев".to_string()),
             family: MultilingualString::Simple("Толстой".to_string()),

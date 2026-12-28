@@ -1,8 +1,8 @@
 # Multilingual Sorting Specification
 
 **Status:** Active
-**Version:** 1.1
-**Date:** 2026-07-08
+**Version:** 1.2
+**Date:** 2026-12-28
 **Related:** beans `csl26-xz2t`, `csl26-6rjq`;
   [`SORTING.md`](./SORTING.md),
   [`UNICODE_BIBLIOGRAPHY_SORTING.md`](./UNICODE_BIBLIOGRAPHY_SORTING.md),
@@ -83,9 +83,8 @@ options:
   modes do not combine (see §Design 3 for how romanized-within-partitions is
   expressed instead).
 
-`multilingual: uniform` is the default and is bit-for-bit today's behavior:
-one collator, one pass, no consultation of `sort-as` even when present.
-Existing styles and data are unaffected unless a style opts in.
+`multilingual: uniform` is the default. It honors explicit filing keys
+and uses original text for unkeyed values.
 
 ### 2. Data model: `sort-as` keys
 
@@ -95,13 +94,14 @@ filing key alongside the original text. BibLaTeX's `sortname` and
 Its `sortname` belongs to the entry and can replace an entire name list.
 [BibLaTeX manual, special fields](https://ctan.csail.mit.edu/macros/latex/contrib/biblatex/doc/biblatex.pdf#page=31)
 
-The [personal name sort keys draft](PERSONAL_NAME_SORT_KEYS.md) proposes
-adding a key directly to a structured name and honoring explicit keys in
-default sorting.
+The [personal name sort keys specification](PERSONAL_NAME_SORT_KEYS.md)
+defines how to file an individual contributor. Three forms accept keys.
 
-Two attachment points:
+- **`sort-as` on `StructuredName`** supplies a complete filing key for
+  one personal name, for example
+  `{given: Ásta, family: Jónsdóttir, sort-as: Ásta Jónsdóttir}`.
 
-- **`sort-as` on `MultilingualComplex`** (multilingual titles and multilingual
+- **`sort-as` on `MultilingualComplex`** (titles, literal credits and multilingual
   name *parts*, since `StructuredName.given`/`family` are `MultilingualString`
   and `Title::Multilingual` wraps `MultilingualComplex`):
 
@@ -139,8 +139,8 @@ Semantics:
   validate that it is a transliteration of the original, and it may
   legitimately differ from every `transliterations` entry (e.g. a filing form
   that drops an article or particle).
-- When both attachment points are present for a name,
-  `MultilingualName.sort-as` wins over a part-level key.
+- Ignore blank keys. A multilingual whole-name key takes precedence over
+  the key on its original structured name, followed by applicable part keys.
 - `sort-as` values are compared with the same collator as every other sort
   key (same locale, same normalization); they are keys into the existing
   comparison machinery, not a parallel ordering system.
@@ -149,10 +149,9 @@ Semantics:
 
 #### `uniform`
 
-The single-collator pass specified in `UNICODE_BIBLIOGRAPHY_SORTING.md`, using
-`sorting.locale` as the collator locale. No partitioning is implied. `sort-as`
-is ignored even when present — this guarantees that adding `sort-as` data to a
-reference library never changes output for styles that have not opted in.
+Compare explicit keys or, in their absence, original text using the locale
+specified by `sorting.locale`. The [Unicode collation rules](UNICODE_BIBLIOGRAPHY_SORTING.md)
+apply to both. This mode uses no transliteration fallback.
 
 #### `romanized`
 
@@ -160,7 +159,7 @@ Sort keys for contributor names and titles resolve through a three-step
 chain, per field:
 
 1. **Explicit `sort-as`** on the relevant structure (holistic name key first,
-   then part-level key), when present and non-empty.
+   then original structured key, then applicable part-level key), when present and non-empty.
 2. **Matched transliteration** from the existing `transliterations` map,
    selected by the matching strategy already defined in
    [`MULTILINGUAL.md`](./MULTILINGUAL.md) §1.3 and used by rendering: exact
@@ -177,7 +176,7 @@ sort order consistent with what romanized display modes actually render.
 Scope policy: romanization applies only where the data supplies keys
 (steps 1–2). There is **no global "romanize everything" mode** — references
 without `sort-as` or matching transliterations behave exactly as under
-`uniform`, and Latin-script references are unaffected throughout.
+`uniform`, regardless of script.
 `romanized` does not itself imply partitioning.
 
 #### `per-script`
@@ -202,7 +201,8 @@ A pure **shorthand** for the existing partitioning mechanism:
   precedence rule, not a conflict: the shorthand only fills an absent block.
 - Within partitions, sort keys resolve with `uniform` semantics.
 
-**Composition.** Because partitioning is a pre-pass orthogonal to key
+**Composition.** Script detection uses original text before filing overrides.
+Because partitioning is a pre-pass orthogonal to key
 construction, a style that wants romanized order *within* script partitions
 does not combine mode values; it sets `multilingual: romanized` together with
 an explicit `sort-partitioning` block:
@@ -247,11 +247,11 @@ Non-normative pointers for the implementing commits:
   forward-compat `unknown_fields` conventions.
 - Data: `sort-as` on `MultilingualComplex`
   (`crates/citum-schema-data/src/reference/types/common.rs`) and
-  `MultilingualName` (`crates/citum-schema-data/src/reference/contributor.rs`),
+  `MultilingualName` and `StructuredName` (`crates/citum-schema-data/src/reference/contributor.rs`),
   optional and skip-serialized when absent.
 - Engine: thread the effective sorting config into
-  `crates/citum-engine/src/sort_support.rs` (`author_sort_key_opt`,
-  `title_sort_key`) and the `Sorter` paths (`processor/sorting.rs`,
+  `crates/citum-engine/src/sort_support.rs` (`contributor_sort_key`,
+  `title_sort_key_with_options`) and the `Sorter` paths (`processor/sorting.rs`,
   `grouping/sorting.rs`); reuse the existing `preferred_transliteration`
   resolution used by rendering for step 2 of the chain. `per-script`
   resolves to an effective `BibliographySortPartitioning` before the
@@ -273,16 +273,15 @@ Phases 1–2 ship in the PR that activates this spec; Phase 3 is deferred.
 
 ## Acceptance Criteria
 
-- [x] Existing styles and data produce byte-identical output when
-      `options.sorting` is absent or `multilingual: uniform` (default no-op),
-      including when references carry `sort-as` data.
+- [x] With default or explicit `uniform` sorting, explicit keys control
+      filing order and unkeyed data uses original text.
 - [x] Under `romanized`, a Cyrillic name with `sort-as: "Tolstoy"` files under
       T among Latin peers while rendering in Cyrillic (archival ALA-LC case).
 - [x] Under `romanized`, a reference with no `sort-as` but a
       `ru-Latn-alalc97` transliteration sorts by that transliteration
       (step-2 fallback).
 - [x] Under `romanized`, a reference with neither key sorts identically to
-      `uniform` (step-3 fallback), and Latin-script references are unaffected.
+      `uniform` (step-3 fallback).
 - [x] Holistic `MultilingualName.sort-as` takes precedence over a part-level
       `MultilingualComplex.sort-as` on the same name.
 - [x] `sort-as` never appears in rendered citation or bibliography output in
@@ -306,3 +305,5 @@ Phases 1–2 ship in the PR that activates this spec; Phase 3 is deferred.
   `csl26-6rjq`.
 - v1.1 (2026-07-08): Activated Phases 1–2; Phase 3 generated
   transliteration is tracked by bean `csl26-rxik`.
+- v1.2 (2026-12-28). Honor explicit keys in default sorting and support
+  plain structured names.

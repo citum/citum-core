@@ -2368,6 +2368,7 @@ mod tests {
             short_title: None,
             container: None,
             author: Some(Contributor::StructuredName(StructuredName {
+                sort_as: None,
                 short_name: None,
                 family: MultilingualString::Simple(family.to_string()),
                 given: MultilingualString::Simple(given.to_string()),
@@ -2399,6 +2400,7 @@ mod tests {
             short_title: None,
             container: None,
             author: Some(Contributor::StructuredName(StructuredName {
+                sort_as: None,
                 short_name: None,
                 family: MultilingualString::Simple(family.to_string()),
                 given: MultilingualString::Simple(given.to_string()),
@@ -2422,6 +2424,7 @@ mod tests {
             short_title: None,
             container: None,
             author: Some(Contributor::StructuredName(StructuredName {
+                sort_as: None,
                 short_name: None,
                 family: MultilingualString::Simple(family.to_string()),
                 given: MultilingualString::Simple(given.to_string()),
@@ -2450,6 +2453,7 @@ mod tests {
                         .iter()
                         .map(|(family, given)| {
                             Contributor::StructuredName(StructuredName {
+                                sort_as: None,
                                 short_name: None,
                                 family: MultilingualString::Simple((*family).to_string()),
                                 given: MultilingualString::Simple((*given).to_string()),
@@ -3375,6 +3379,7 @@ substitute:
             r#type: MonographType::Book,
             title: Some(Title::Single(title.to_string())),
             author: Some(Contributor::StructuredName(StructuredName {
+                sort_as: None,
                 short_name: None,
                 family: MultilingualString::Simple(family.to_string()),
                 given: MultilingualString::Simple(String::new()),
@@ -3558,8 +3563,7 @@ substitute:
     /// - `r-beta`: original starts with "А" (sorts first in Cyrillic collation),
     ///   `sort-as` starts with "Zebra" (sorts last once romanized).
     ///
-    /// So uniform sorting orders them beta-then-alpha, while romanized sorting
-    /// orders them alpha-then-beta — the two policies deliberately disagree.
+    /// Both modes honor explicit keys and therefore reverse the original order.
     fn multilingual_year_suffix_pair() -> (Reference, Reference) {
         let make = |id: &str, original: &str, sort_as: &str| {
             Reference::Monograph(Box::new(Monograph {
@@ -3575,6 +3579,7 @@ substitute:
                 short_title: None,
                 container: None,
                 author: Some(Contributor::StructuredName(StructuredName {
+                    sort_as: None,
                     short_name: None,
                     family: MultilingualString::Simple("Smith".to_string()),
                     given: MultilingualString::Simple("Jordan".to_string()),
@@ -3617,26 +3622,12 @@ substitute:
         let config = Config::default();
         let sort_spec = title_group_sort();
 
-        // Uniform policy (the historical bug): year-suffix order follows the
-        // original Cyrillic title order, independent of any bibliography
-        // multilingual/locale sort configuration.
         let uniform_disamb =
             Disambiguator::with_group_sort(&bib, &config, &config, &locale, &sort_spec);
         let uniform_hints = uniform_disamb.calculate_hints();
-        assert_eq!(
-            uniform_hints.get("r-beta").unwrap().group_index,
-            1,
-            "uniform policy: original-text order puts r-beta ('Абрикос') first"
-        );
-        assert_eq!(
-            uniform_hints.get("r-alpha").unwrap().group_index,
-            2,
-            "uniform policy: original-text order puts r-alpha ('Яблоко') second"
-        );
+        assert_eq!(uniform_hints.get("r-alpha").unwrap().group_index, 1);
+        assert_eq!(uniform_hints.get("r-beta").unwrap().group_index, 2);
 
-        // Romanized policy: year-suffix order must follow the same sort-key
-        // policy the final bibliography uses (sort-as / romanized order),
-        // which is the opposite of the uniform original-text order here.
         let romanized_sort_config = romanized_config();
         let romanized_disamb = Disambiguator::with_group_sort(
             &bib,
@@ -3724,6 +3715,7 @@ substitute:
             r#type: MonographType::Book,
             title: Some(Title::Single(format!("Title {id}"))),
             author: Some(Contributor::StructuredName(StructuredName {
+                sort_as: None,
                 short_name: None,
                 family: MultilingualString::Simple(family.to_string()),
                 given: MultilingualString::Simple(String::new()),
@@ -3911,6 +3903,7 @@ date-fallback:
             r#type: MonographType::Book,
             title: Some(Title::Single(format!("Title {id}"))),
             author: Some(Contributor::StructuredName(StructuredName {
+                sort_as: None,
                 short_name: None,
                 family: MultilingualString::Simple(family.to_string()),
                 given: MultilingualString::Simple(String::new()),
@@ -4148,6 +4141,7 @@ date-fallback:
             r#type: MonographType::Book,
             title: Some(Title::Single(format!("Title {id}"))),
             author: Some(Contributor::StructuredName(StructuredName {
+                sort_as: None,
                 short_name: None,
                 family: MultilingualString::Simple(family.to_string()),
                 given: MultilingualString::Simple(String::new()),
@@ -4228,6 +4222,7 @@ date-fallback:
             r#type: MonographType::Book,
             title: Some(Title::Single("Title copyright-ref".to_string())),
             author: Some(Contributor::StructuredName(StructuredName {
+                sort_as: None,
                 short_name: None,
                 family: MultilingualString::Simple("Smith".to_string()),
                 given: MultilingualString::Simple(String::new()),
@@ -4244,6 +4239,7 @@ date-fallback:
             r#type: MonographType::Book,
             title: Some(Title::Single("Title printing-ref".to_string())),
             author: Some(Contributor::StructuredName(StructuredName {
+                sort_as: None,
                 short_name: None,
                 family: MultilingualString::Simple("Smith".to_string()),
                 given: MultilingualString::Simple(String::new()),

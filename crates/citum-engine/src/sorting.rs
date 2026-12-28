@@ -27,7 +27,7 @@ use citum_schema::reference::ClassExtension;
 
 use crate::reference::Reference;
 use crate::sort_support::{
-    SortKeyOptions, TextCollator, collator_locale_id, flat_names_sort_key, normalize_sort_text,
+    SortKeyOptions, TextCollator, collator_locale_id, normalize_sort_text,
     title_sort_key_with_options,
 };
 
@@ -550,23 +550,17 @@ impl<'a> ReferenceSorter<'a> {
 
         if let Some(component) = self.primary_contributor_component(reference)
             && component.contributor.is_multiple()
-        {
-            let names = crate::values::contributor::merged::semantic_names(
+            && let Some(key) = crate::values::contributor::merged::sort_key(
                 &component,
                 reference,
                 config,
-                self.locale,
-            );
-            if let Some(key) = flat_names_sort_key(&names, name_order) {
-                return Some(key);
-            }
-            // An empty merged template component (e.g. a type variant's
-            // `[writer, director]` primary with neither present) falls
-            // through to the effective-primary resolver below instead of
-            // jumping straight to the title key, so sorting can still walk
-            // the substitute chain the render path uses
-            // (`merged.rs::resolve_empty_list`) and land on, say, an editor.
+                name_order,
+                &self.sort_key_options,
+            )
+        {
+            return Some(key);
         }
+        // An empty merged component still follows the configured substitute chain.
         let substitute = config.effective_substitute();
         let primary_key = match crate::values::contributor::substitute::effective_primary(
             reference,
@@ -583,16 +577,16 @@ impl<'a> ReferenceSorter<'a> {
                 &self.sort_key_options,
             ),
             Some(crate::values::contributor::substitute::EffectivePrimary::Merged(roles)) => {
-                let names = crate::values::contributor::merged::semantic_names(
+                crate::values::contributor::merged::sort_key(
                     &citum_schema::template::TemplateContributor {
                         contributor: roles,
                         ..Default::default()
                     },
                     reference,
                     config,
-                    self.locale,
-                );
-                flat_names_sort_key(&names, name_order)
+                    name_order,
+                    &self.sort_key_options,
+                )
             }
             Some(crate::values::contributor::substitute::EffectivePrimary::Title { .. }) | None => {
                 None
@@ -1799,7 +1793,7 @@ mod tests {
     }
 
     #[test]
-    fn uniform_author_sort_ignores_hidden_sort_as() {
+    fn uniform_author_sort_uses_hidden_sort_as() {
         let locale = make_locale();
         let sorter = ReferenceSorter::new(&locale);
         let reference = multilingual_author_reference(
@@ -1810,12 +1804,9 @@ mod tests {
             Title::Single("War and Peace".to_string()),
         );
 
-        // Family + given (the original, un-transliterated given name "Лев") —
-        // the uniform path ignores `sort_as`/transliterations but still needs
-        // the given name to break family-name ties.
         assert_eq!(
             sorter.extract_author_sort_key(&reference, NameSortOrder::FamilyGiven),
-            "Толстой\u{0}Лев"
+            "Tolstoy"
         );
     }
 

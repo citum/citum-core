@@ -23,7 +23,7 @@ Spec: docs/specs/PERSONAL_NAME_SORT_KEYS.md
 - [x] Activate the spec, regenerate schemas and references, and run just pre-commit.
 
 ## Filing keys
-- [ ] Add structured sort-as and resolve explicit keys before romanization.
-- [ ] Verify ordering, substitution, merged roles, identity, display and year suffixes.
-- [ ] Update multilingual sorting and release notes, regenerate schemas and run just pre-commit.
+- [x] Add structured sort-as and resolve explicit keys before romanization.
+- [x] Verify ordering, substitution, merged roles, identity, display and year suffixes.
+- [x] Update multilingual sorting and release notes, regenerate schemas and run just pre-commit.
 - [ ] Verify CI for both implementation PRs, including after retargeting to main.

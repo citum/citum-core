@@ -266,7 +266,7 @@ key below `presort`. [BibLaTeX manual, special fields](https://ctan.csail.mit.ed
 Biber's extended name format records parts explicitly and permits a given
 name alone. CSL personal names require `family` and allow `given`.
 CSL-JSON also accepts an indivisible `literal`. Citum uses `name` for
-indivisible credits such as Björk or an organization. The proposed
+indivisible credits such as Björk or an organization. The
 structured form also accepts either known part on its own.
 [BibLaTeX manual §3.4](https://ctan.csail.mit.edu/macros/latex/contrib/biblatex/doc/biblatex.pdf#page=80) ·
 [CSL name rules](https://docs.citationstyles.org/en/stable/specification.html#name) ·
@@ -275,7 +275,7 @@ structured form also accepts either known part on its own.
 For a single contributor, Biber's extended name format can select a
 `sortingnamekeytemplatename` that builds the key from that name's parts.
 The manual illustrates this with Icelandic names filed by given name.
-The [personal name sort keys draft](../specs/PERSONAL_NAME_SORT_KEYS.md)
+The [personal name sort keys specification](../specs/PERSONAL_NAME_SORT_KEYS.md)
 puts the filing string directly on the contributor.
 [BibLaTeX manual, name sorting templates](https://ctan.csail.mit.edu/macros/latex/contrib/biblatex/doc/biblatex.pdf#page=226) ·
 [BibLaTeX manual, per-name options](https://ctan.csail.mit.edu/macros/latex/contrib/biblatex/doc/biblatex.pdf#page=345)

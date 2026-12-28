@@ -144,11 +144,38 @@ fn assemble_names(
     locale: &citum_schema::locale::Locale,
     suppress_author: bool,
 ) -> Vec<MergedName> {
+    let mut names = Vec::new();
+    visit_contributors(
+        reference,
+        roles,
+        merge,
+        suppressed_roles,
+        suppress_author,
+        |contributor, active_roles| {
+            for name in semantic_contributor_names(contributor, config, locale) {
+                names.push(MergedName {
+                    name,
+                    roles: active_roles.to_vec(),
+                });
+            }
+        },
+    );
+    names
+}
+
+// Sorting needs the original name metadata before display variants are selected.
+fn visit_contributors(
+    reference: &Reference,
+    roles: &[ContributorRole],
+    merge: &ContributorMerge,
+    suppressed_roles: &HashSet<ContributorRole>,
+    suppress_author: bool,
+    mut visit: impl FnMut(&Contributor, &[ContributorRole]),
+) {
     let ordered_roles = match merge.order {
         ContributorMergeOrder::Document => None,
         ContributorMergeOrder::Role => Some(roles),
     };
-    let mut result = Vec::new();
 
     if let Some(ordered_roles) = ordered_roles {
         for role in ordered_roles {
@@ -166,22 +193,10 @@ fn assemble_names(
                     .collect::<Vec<_>>();
                 if merge.combine_same_person {
                     if active_roles.first() == Some(role) {
-                        append_contributor(
-                            &entry.contributor,
-                            &active_roles,
-                            config,
-                            locale,
-                            &mut result,
-                        );
+                        visit(&entry.contributor, &active_roles);
                     }
                 } else {
-                    append_contributor(
-                        &entry.contributor,
-                        std::slice::from_ref(role),
-                        config,
-                        locale,
-                        &mut result,
-                    );
+                    visit(&entry.contributor, std::slice::from_ref(role));
                 }
             }
         }
@@ -199,22 +214,10 @@ fn assemble_names(
                 continue;
             }
             if merge.combine_same_person {
-                append_contributor(
-                    &entry.contributor,
-                    &active_roles,
-                    config,
-                    locale,
-                    &mut result,
-                );
+                visit(&entry.contributor, &active_roles);
             } else {
                 for role in active_roles {
-                    append_contributor(
-                        &entry.contributor,
-                        std::slice::from_ref(&role),
-                        config,
-                        locale,
-                        &mut result,
-                    );
+                    visit(&entry.contributor, std::slice::from_ref(&role));
                 }
             }
         }
@@ -232,17 +235,10 @@ fn assemble_names(
                 continue;
             }
             if let Some(contributor) = contributor_for_role(reference, role) {
-                append_contributor(
-                    &contributor,
-                    std::slice::from_ref(role),
-                    config,
-                    locale,
-                    &mut result,
-                );
+                visit(&contributor, std::slice::from_ref(role));
             }
         }
     }
-    result
 }
 
 fn matched_template_roles(
@@ -271,22 +267,6 @@ fn should_skip_role(
     suppress_author: bool,
 ) -> bool {
     suppressed_roles.contains(role) || (matches!(role, ContributorRole::Author) && suppress_author)
-}
-
-fn append_contributor(
-    contributor: &Contributor,
-    roles: &[ContributorRole],
-    config: &citum_schema::options::Config,
-    locale: &citum_schema::locale::Locale,
-    result: &mut Vec<MergedName>,
-) {
-    let resolved = semantic_contributor_names(contributor, config, locale);
-    for name in resolved {
-        result.push(MergedName {
-            name,
-            roles: roles.to_vec(),
-        });
-    }
 }
 
 /// Resolve one contributor into the multilingual display names used by semantic consumers.
@@ -344,7 +324,41 @@ pub(super) fn is_role_suppressed(
     })
 }
 
-/// Resolve the effective merged names used by sorting and disambiguation.
+/// Build the filing key in the same role order used for rendering and identity.
+pub(crate) fn sort_key(
+    component: &TemplateContributor,
+    reference: &Reference,
+    config: &citum_schema::options::Config,
+    order: citum_schema::grouping::NameSortOrder,
+    options: &crate::sort_support::SortKeyOptions,
+) -> Option<String> {
+    let roles = component.contributor.as_slice();
+    let merge = effective_merge(component, config);
+    let mut suppressed = suppressed_roles(reference, roles, config);
+    suppressed.extend(substitute_suppressed_roles(
+        reference,
+        roles,
+        config.effective_substitute().as_ref(),
+    ));
+    let mut keys = Vec::new();
+    visit_contributors(
+        reference,
+        roles,
+        &merge,
+        &suppressed,
+        false,
+        |contributor, _| {
+            if let Some(key) =
+                crate::sort_support::contributor_sort_key(contributor, order, options)
+            {
+                keys.push(key);
+            }
+        },
+    );
+    (!keys.is_empty()).then(|| keys.join("\u{1}"))
+}
+
+/// Resolve the effective merged names for disambiguation.
 pub(crate) fn semantic_names(
     component: &TemplateContributor,
     reference: &Reference,
