@@ -89,11 +89,15 @@ Existing styles and data are unaffected unless a style opts in.
 
 ### 2. Data model: `sort-as` keys
 
-Reference data may supply an explicit romanized (or otherwise
-sort-normalized) key alongside the original text. Prior art is biblatex's
-`sortname` / `sorttitle` / `sortkey` fields, which serve exactly this
-role: a hidden key that controls filing order while the displayed text stays
-untouched.
+Reference data may supply an explicit romanized or otherwise normalized
+filing key alongside the original text. BibLaTeX's `sortname` and
+`sorttitle` likewise supply alternate values for bibliography sorting.
+Its `sortname` belongs to the entry and can replace an entire name list.
+[BibLaTeX manual, special fields](https://ctan.csail.mit.edu/macros/latex/contrib/biblatex/doc/biblatex.pdf#page=31)
+
+The [personal name sort keys draft](PERSONAL_NAME_SORT_KEYS.md) proposes
+adding a key directly to a structured name and honoring explicit keys in
+default sorting.
 
 Two attachment points:
 
@@ -110,8 +114,7 @@ Two attachment points:
       ru-Latn-alalc97: "Voĭna i mir"
   ```
 
-- **`sort-as` on `MultilingualName`** (holistic whole-name key, the analogue
-  of biblatex `sortname`):
+- **`sort-as` on `MultilingualName`** (whole-name key for one contributor):
 
   ```yaml
   author:
@@ -136,9 +139,8 @@ Semantics:
   validate that it is a transliteration of the original, and it may
   legitimately differ from every `transliterations` entry (e.g. a filing form
   that drops an article or particle).
-- When both attachment points are present for a name, the holistic
-  `MultilingualName.sort-as` wins over a part-level key, mirroring biblatex
-  `sortname` semantics (the whole-name key overrides per-part derivation).
+- When both attachment points are present for a name,
+  `MultilingualName.sort-as` wins over a part-level key.
 - `sort-as` values are compared with the same collator as every other sort
   key (same locale, same normalization); they are keys into the existing
   comparison machinery, not a parallel ordering system.

@@ -258,10 +258,27 @@ biblatex provides shorthand sorting schemes:
 | `ynt` | year, name, title |
 | `none` | citation order |
 
-Plus explicit override fields:
-- `sortname` - for sorting only (not display)
-- `sorttitle` - ditto
-- `sortyear` - ditto
+An entry's `sortname` supplies a substitute name or name list for sorting
+in place of its author or editor. `sorttitle` and `sortyear` substitute
+the title and year in the sorting template. `sortkey` supplies a master
+key below `presort`. [BibLaTeX manual, special fields](https://ctan.csail.mit.edu/macros/latex/contrib/biblatex/doc/biblatex.pdf#page=31)
+
+Biber's extended name format records parts explicitly and permits a given
+name alone. CSL personal names require `family` and allow `given`.
+CSL-JSON also accepts an indivisible `literal`. Citum uses `name` for
+indivisible credits such as Björk or an organization. The proposed
+structured form also accepts either known part on its own.
+[BibLaTeX manual §3.4](https://ctan.csail.mit.edu/macros/latex/contrib/biblatex/doc/biblatex.pdf#page=80) ·
+[CSL name rules](https://docs.citationstyles.org/en/stable/specification.html#name) ·
+[CSL-JSON schema](https://github.com/citation-style-language/schema/blob/master/schemas/input/csl-data.json)
+
+For a single contributor, Biber's extended name format can select a
+`sortingnamekeytemplatename` that builds the key from that name's parts.
+The manual illustrates this with Icelandic names filed by given name.
+The [personal name sort keys draft](../specs/PERSONAL_NAME_SORT_KEYS.md)
+puts the filing string directly on the contributor.
+[BibLaTeX manual, name sorting templates](https://ctan.csail.mit.edu/macros/latex/contrib/biblatex/doc/biblatex.pdf#page=226) ·
+[BibLaTeX manual, per-name options](https://ctan.csail.mit.edu/macros/latex/contrib/biblatex/doc/biblatex.pdf#page=345)
 
 **Citum approach**: Realized — see [`docs/specs/SORTING.md`](../specs/SORTING.md) (Active).
 
