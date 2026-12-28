@@ -115,7 +115,7 @@
     ],
     "manifest": {
       "path": "docs/architecture/audits/2026-08-09-shortened-notes-coverage/manifest.yaml",
-      "sha256": "d7fb92c743931a7e6996e512e7b8d74d655134eae1b0a34c6f3d3720d0ce00fd"
+      "sha256": "e37de9dc2e1b3d02da1d2952c460e6d879e108f51fe9a4daf88b9b936ebd7020"
     },
     "relevance": {
       "default": "relevant",
@@ -146,7 +146,7 @@
       "coverageMode": "inferred-structural",
       "evidence": "resolved-style",
       "provider": "citum-cli",
-      "providerVersion": "citum 0.85.0"
+      "providerVersion": "citum 0.86.0"
     },
     "schema": "citum.style-coverage-audit-manifest/v1",
     "source": {
@@ -159,28 +159,28 @@
         {
           "id": "chicago-shortened-notes-bibliography",
           "path": "crates/citum-schema-style/embedded/styles/chicago-shortened-notes-bibliography.yaml",
-          "sha256": "c7f6205ba679ca5090293c143050ef3206f58b79c7e1e17289b4e3a220d53527"
+          "sha256": "e5dd77a5770a0e4c52eee959ccaa9c1482fbef1567c2cc4a50983f297a168a1a"
         },
         {
           "id": "chicago-shortened-notes-bibliography-core",
           "path": "crates/citum-schema-style/embedded/styles/chicago-shortened-notes-bibliography-core.yaml",
-          "sha256": "49f1a1ace4b3a4362267225613f7d98a0d4e1f3956aa98160149b539c69f9b7c"
+          "sha256": "2377eedcf45085e326bb217cb5000f1855f28f1fecf2dc862b36c02b1a8044b9"
         },
         {
           "id": "chicago-notes-18th",
           "path": "crates/citum-schema-style/embedded/styles/chicago-notes-18th.yaml",
-          "sha256": "a414f13270bbf9a8e989443dd1e6332b90dc1e351298467e8841367384a21f15"
+          "sha256": "95064ecb398b791c5783c93bb39c4e4b41fcb88ffc23503871b6d5f09d23bf6c"
         },
         {
           "id": "chicago-18-base",
           "path": "crates/citum-schema-style/embedded/styles/chicago-18-base.yaml",
-          "sha256": "0982202a6bbd59208c944df4993376b0a833d6e10343f802f6d710298ef85c2b"
+          "sha256": "3b64d9b37b4a6e9d021a1d67ec7d2c8b8f092cba2be2d7890db4c396574eeb15"
         }
       ],
       "id": "chicago-shortened-notes-bibliography",
       "path": "crates/citum-schema-style/embedded/styles/chicago-shortened-notes-bibliography.yaml",
-      "resolvedSha256": "5d1556e114529b3c027c9cc829ba2076c38b41beedde672f32de6b82b3221886",
-      "sha256": "c7f6205ba679ca5090293c143050ef3206f58b79c7e1e17289b4e3a220d53527"
+      "resolvedSha256": "75165a2370e28c6f573aa582287ece4ff50f4eb95c831b2c9cf2acb78db0c5f7",
+      "sha256": "e5dd77a5770a0e4c52eee959ccaa9c1482fbef1567c2cc4a50983f297a168a1a"
     },
     "surfaces": [
       "bibliography",
