@@ -2195,45 +2195,14 @@ impl<'a> Disambiguator<'a> {
         level: GivennameLevel,
         uses_visible_short_names: bool,
     ) {
-        let initialize_with_hyphen = self
-            .config
-            .contributors
-            .as_ref()
-            .and_then(|c| c.initialize_with_hyphen);
-        for (idx, name) in names.iter().take(n).enumerate() {
-            if idx > 0 {
-                key.push_str("||");
-            }
-            if uses_visible_short_names && primary_only && idx > 0 {
-                Self::append_optional_part(key, Some(&short_citation_name(name, true)));
-                continue;
-            }
-            Self::append_optional_part(key, name.family.as_deref());
-            if primary_only && idx > 0 {
-                // Secondary authors: family name only under primary-name rules.
-                continue;
-            }
-            key.push('|');
-            match level {
-                GivennameLevel::Full => {
-                    Self::append_optional_part(key, name.given.as_deref());
-                }
-                GivennameLevel::Initials => {
-                    let initials = name.given.as_deref().map(|given| {
-                        crate::values::contributor::names::initialize_given_name(
-                            given,
-                            self.initialize_with(),
-                            initialize_with_hyphen,
-                        )
-                    });
-                    Self::append_optional_part(key, initials.as_deref());
-                }
-            }
-            key.push('|');
-            Self::append_optional_part(key, name.non_dropping_particle.as_deref());
-            key.push('|');
-            Self::append_optional_part(key, name.dropping_particle.as_deref());
-        }
+        self.append_resolution_key(
+            key,
+            names,
+            n,
+            primary_only,
+            uses_visible_short_names,
+            |_| level,
+        );
     }
 
     /// `by-cite` positional variant of `append_givenname_resolution_key`:
@@ -2250,6 +2219,25 @@ impl<'a> Disambiguator<'a> {
         full_positions: &[bool],
         uses_visible_short_names: bool,
     ) {
+        self.append_resolution_key(
+            key,
+            names,
+            n,
+            primary_only,
+            uses_visible_short_names,
+            |idx| self.positional_given_level(full_positions.get(idx).copied().unwrap_or(false)),
+        );
+    }
+
+    fn append_resolution_key(
+        &self,
+        key: &mut String,
+        names: &[crate::reference::FlatName],
+        n: usize,
+        primary_only: bool,
+        uses_visible_short_names: bool,
+        level_at: impl Fn(usize) -> GivennameLevel,
+    ) {
         let initialize_with_hyphen = self
             .config
             .contributors
@@ -2263,18 +2251,24 @@ impl<'a> Disambiguator<'a> {
                 Self::append_optional_part(key, Some(&short_citation_name(name, true)));
                 continue;
             }
-            Self::append_optional_part(key, name.family.as_deref());
+            // A sole part always renders in full, whichever slot supplied it.
+            let family = name.family_or_literal();
+            let given = name
+                .given
+                .as_deref()
+                .filter(|g| !g.is_empty() && name.family.as_deref().is_some_and(|f| !f.is_empty()));
+            Self::append_optional_part(key, Some(family));
             if primary_only && idx > 0 {
+                // Secondary authors: family name only under primary-name rules.
                 continue;
             }
             key.push('|');
-            let full = full_positions.get(idx).copied().unwrap_or(false);
-            match self.positional_given_level(full) {
+            match level_at(idx) {
                 GivennameLevel::Full => {
-                    Self::append_optional_part(key, name.given.as_deref());
+                    Self::append_optional_part(key, given);
                 }
                 GivennameLevel::Initials => {
-                    let initials = name.given.as_deref().map(|given| {
+                    let initials = given.map(|given| {
                         crate::values::contributor::names::initialize_given_name(
                             given,
                             self.initialize_with(),

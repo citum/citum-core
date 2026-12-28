@@ -142,6 +142,12 @@ function buildDataModelFields(schema) {
         lines.push(`## \`${className}\``, '', variant.description, '', fieldTable(variant.properties, variant.required, defs), '');
     }
 
+    lines.push('## Contributor names', '');
+    for (const name of ['SimpleName', 'StructuredName', 'MultilingualName']) {
+        const def = defs[name];
+        lines.push(`### ${name}`, '', def.description, '', fieldTable(def.properties, def.required, defs), '');
+    }
+
     // Closed vocabularies: every $ref reachable from InputReference's variants
     // that resolves to a def shaped as a flat string enum.
     const refNames = [...new Set([...JSON.stringify(ir.oneOf).matchAll(/#\/\$defs\/(\w+)/g)].map((m) => m[1]))].sort();

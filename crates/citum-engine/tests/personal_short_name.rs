@@ -400,3 +400,125 @@ fn given_repeated_author_with_an_alias_on_one_work_when_rendered_then_the_name_i
         .map(|part| part.value.as_str());
     assert_eq!(repeated_author, Some("———"));
 }
+
+#[rstest]
+#[case::given("given", "Ásta")]
+#[case::family("family", "Smith")]
+fn one_part_names_round_trip_without_placeholders(#[case] part: &str, #[case] value: &str) {
+    let data = serde_json::json!({(part): value});
+    let name: StructuredName = serde_json::from_value(data.clone()).unwrap();
+    assert_eq!(serde_json::to_value(&name).unwrap(), data);
+    let yaml = serde_yaml::to_string(&name).unwrap();
+    assert_eq!(
+        serde_yaml::from_str::<serde_json::Value>(&yaml).unwrap(),
+        data
+    );
+    assert_eq!(serde_yaml::from_str::<StructuredName>(&yaml).unwrap(), name);
+    assert_eq!(name.to_string(), value);
+}
+
+#[test]
+fn legacy_empty_name_survives_json_and_yaml_round_trips() {
+    let name: StructuredName = serde_yaml::from_str("{given: '', family: ''}").unwrap();
+    let json = serde_json::to_value(&name).unwrap();
+    assert_eq!(json, serde_json::json!({"family": ""}));
+    assert_eq!(
+        serde_json::from_value::<StructuredName>(json).unwrap(),
+        name
+    );
+    let yaml = serde_yaml::to_string(&name).unwrap();
+    assert_eq!(serde_yaml::from_str::<StructuredName>(&yaml).unwrap(), name);
+}
+
+#[rstest]
+#[case::uniform("all-names")]
+#[case::positional("by-cite")]
+fn indistinguishable_one_part_names_keep_year_suffixes(#[case] rule: &str) {
+    let style = STYLE.replace(
+        "year-suffix: true",
+        &format!("add-givenname: true\n      givenname-rule: {rule}\n      year-suffix: true"),
+    );
+    let processor = processor(
+        &style,
+        r#"
+references:
+- {id: first, class: monograph, type: book, author: {given: Dora}, issued: '2012', title: A}
+- {id: second, class: monograph, type: book, author: {family: Dora}, issued: '2012', title: B}
+"#,
+    );
+    assert_eq!(
+        cite(&processor, CitationMode::NonIntegral, &["first"]),
+        "(Dora 2012a)"
+    );
+    assert_eq!(
+        cite(&processor, CitationMode::NonIntegral, &["second"]),
+        "(Dora 2012b)"
+    );
+}
+
+#[test]
+fn missing_parts_do_not_capture_other_contributor_variants() {
+    use citum_schema::reference::Contributor;
+    for data in ["{}", "sort-as: Smith", "suffix: Jr."] {
+        assert!(serde_yaml::from_str::<Contributor>(data).is_err());
+    }
+    let names: Contributor = serde_yaml::from_str(
+        "- name: Björk\n- original: {given: Ásta}\n- {family: Smith, given: ''}",
+    )
+    .unwrap();
+    assert!(matches!(
+        &names,
+        Contributor::ContributorList(list) if matches!(list.0.as_slice(), [
+            Contributor::SimpleName(_),
+            Contributor::Multilingual(_),
+            Contributor::StructuredName(_)
+        ])
+    ));
+    assert_eq!(
+        serde_json::to_value(names).unwrap(),
+        serde_json::json!([{"name":"Björk"}, {"original":{"given":"Ásta"}}, {"family":"Smith"}])
+    );
+}
+
+#[test]
+fn one_part_credits_survive_short_citations_and_inverted_initials() {
+    let style = STYLE
+        .replace("given-first", "family-first")
+        .replace("name-form: full", "name-form: initials");
+    let processor = processor(
+        &style,
+        r#"
+references:
+- id: smith
+  class: monograph
+  type: book
+  author: {family: Smith}
+  issued: '2001'
+- id: bjork
+  class: monograph
+  type: book
+  author: {name: Björk}
+  issued: '2001'
+- id: dora
+  class: monograph
+  type: book
+  author: {given: Dora}
+  issued: '2001'
+"#,
+    );
+    for (id, expected) in [
+        ("bjork", "(Björk 2001)"),
+        ("dora", "(Dora 2001)"),
+        ("smith", "(Smith 2001)"),
+    ] {
+        assert_eq!(cite(&processor, CitationMode::NonIntegral, &[id]), expected);
+    }
+    let entries = processor.process_references().bibliography;
+    assert_eq!(
+        entries
+            .iter()
+            .map(|entry| entry.template.first().unwrap().value.as_str())
+            .collect::<Vec<_>>(),
+        ["Björk", "Dora", "Smith"]
+    );
+}

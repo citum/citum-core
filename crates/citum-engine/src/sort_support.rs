@@ -217,10 +217,7 @@ pub(crate) fn flat_names_sort_key(names: &[FlatName], name_order: NameSortOrder)
         }
         let family = non_empty_str(name.family.as_deref()).unwrap_or_default();
         let given = non_empty_str(name.given.as_deref()).unwrap_or_default();
-        match name_order {
-            NameSortOrder::FamilyGiven => composite.push_str(&format!("{family}\u{0}{given}")),
-            NameSortOrder::GivenFamily => composite.push_str(&format!("{given}\u{0}{family}")),
-        }
+        composite.push_str(&compose_family_given_key(family, given, name_order));
     }
     non_empty_normalized(&composite)
 }
@@ -339,8 +336,11 @@ fn structured_name_original_text(name: &StructuredName, name_order: NameSortOrde
 /// than a bare separator — callers rely on emptiness to fall back to another
 /// sort key (e.g. title) for anonymous entries.
 fn compose_family_given_key(family: &str, given: &str, name_order: NameSortOrder) -> String {
-    if family.trim().is_empty() && given.trim().is_empty() {
-        return String::new();
+    if family.trim().is_empty() {
+        return given.trim().to_owned();
+    }
+    if given.trim().is_empty() {
+        return family.to_owned();
     }
     match name_order {
         NameSortOrder::FamilyGiven => format!("{family}\u{0}{given}"),
@@ -584,12 +584,7 @@ mod tests {
     #[rstest::rstest]
     #[case::family_given_order("Johnson", "Alice", NameSortOrder::FamilyGiven, "Johnson\u{0}Alice")]
     #[case::given_family_order("Johnson", "Alice", NameSortOrder::GivenFamily, "Alice\u{0}Johnson")]
-    #[case::blank_given_still_keys_on_family(
-        "Johnson",
-        "",
-        NameSortOrder::FamilyGiven,
-        "Johnson\u{0}"
-    )]
+    #[case::blank_given_still_keys_on_family("Johnson", "", NameSortOrder::FamilyGiven, "Johnson")]
     fn given_family_and_given_names_when_composing_sort_key_then_order_matches_name_order(
         #[case] family: &str,
         #[case] given: &str,

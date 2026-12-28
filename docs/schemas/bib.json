@@ -3954,11 +3954,11 @@
       ]
     },
     "SimpleName": {
-      "description": "A simple name is just a string, with an optional location.",
+      "description": "An indivisible credit such as a mononym or an organization.",
       "type": "object",
       "properties": {
         "name": {
-          "description": "Institutional or organization name.",
+          "description": "The name as credited, without parsing it into parts.",
           "$ref": "#/$defs/MultilingualString"
         },
         "location": {
@@ -4002,7 +4002,7 @@
       "type": "string"
     },
     "StructuredName": {
-      "description": "A structured name is a name broken down into its constituent parts.",
+      "description": "A personal name with a given name, family name, or both.",
       "type": "object",
       "properties": {
         "given": {
@@ -4021,27 +4021,38 @@
           ]
         },
         "suffix": {
+          "description": "A name suffix such as Jr. or III.",
           "type": [
             "string",
             "null"
           ]
         },
         "dropping-particle": {
+          "description": "A particle omitted when the family name appears alone.",
           "type": [
             "string",
             "null"
           ]
         },
         "non-dropping-particle": {
+          "description": "A particle retained with the family name in short citations.",
           "type": [
             "string",
             "null"
           ]
         }
       },
-      "required": [
-        "given",
-        "family"
+      "anyOf": [
+        {
+          "required": [
+            "given"
+          ]
+        },
+        {
+          "required": [
+            "family"
+          ]
+        }
       ]
     },
     "MultilingualName": {

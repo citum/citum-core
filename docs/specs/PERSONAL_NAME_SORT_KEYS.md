@@ -1,6 +1,6 @@
 # Explicit personal name sort keys
 
-**Status:** Draft
+**Status:** Active
 
 **Version:** 1.0
 
@@ -23,6 +23,9 @@ the existing bibliography sort fields and modes. Preserve the collation,
 sort key order, and automatic transliteration policy of each style.
 Per-name templates, automatic detection of naming conventions, generated
 transliterations and BibLaTeX conversion changes are outside this proposal.
+
+The first implementation covers name representation. Explicit key resolution
+lands in the second implementation PR.
 
 ## Design
 
@@ -108,9 +111,9 @@ reference when the implementation lands.
 
 ## Acceptance criteria
 
-- [ ] Björk appears in full in long and short citations. A sole given or
+- [x] Björk appears in full in long and short citations. A sole given or
   family name renders and sorts in full. Organization short forms still work.
-- [ ] The native reader and published schema reject a structured name
+- [x] The native reader and published schema reject a structured name
   missing both parts, including a record containing only `sort-as`.
 - [ ] A plain name with a key round-trips in native bibliography data and the
   published schema describes the field.
