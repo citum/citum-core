@@ -17,12 +17,13 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38  # v6.5.0
-        with:
-          node-version: "24"
-
       - name: Validate Renovate configuration
-        run: npx --yes --package renovate@44.239.1 -- renovate-config-validator --strict --no-global renovate.json
+        # The official image bundles Renovate's npm dependencies.
+        run: |
+          docker run --rm --network none \
+            --mount "type=bind,src=${GITHUB_WORKSPACE}/renovate.json,dst=/tmp/renovate.json,readonly" \
+            ghcr.io/renovatebot/renovate:44.239.1@sha256:7dba1a3b916a2cf302ba0df458ddcc8fcbac3c92d0fe9882ac13ba0363de656b \
+            renovate-config-validator --strict --no-global /tmp/renovate.json
 
       - name: Test Cargo lockfile summaries
         run: python3 -m unittest discover -s scripts -p test_renovate_lockfile_summary.py
