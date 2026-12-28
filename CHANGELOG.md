@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- Bibliographies now honor explicit `sort-as` keys by default. Existing
+  records with keys can change position and year suffix. Plain structured
+  names also accept `sort-as` directly. Romanized sorting still falls back
+  to a transliteration when a key is absent.
+- Rust callers constructing `StructuredName` literals can supply
+  `sort_as: None` or use `..Default::default()` for omitted fields.
+
 ## [0.85.0] - 2026-12-16
 
 ### Bug Fixes

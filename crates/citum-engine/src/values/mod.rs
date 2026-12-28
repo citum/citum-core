@@ -925,12 +925,18 @@ pub fn resolve_multilingual_name(
             // form (with the segment's wrap applied) so formatting can append
             // it after the romanized name.
             let original_script = match mode {
-                MultilingualMode::Pattern(segments) if selected_name != &m.original => segments
+                MultilingualMode::Pattern(segments) => segments
                     .iter()
                     .find(|segment| {
                         segment.view == citum_schema::options::MultilingualView::OriginalScript
                     })
-                    .map(|segment| segment.wrap.apply(&original_script_display(&m.original))),
+                    .and_then(|segment| {
+                        // Compare visible text before wrapping. Filing keys can differ
+                        // on either the whole name or its individual parts.
+                        let original = original_script_display(&m.original);
+                        (original != original_script_display(selected_name))
+                            .then(|| segment.wrap.apply(&original))
+                    }),
                 _ => None,
             };
 

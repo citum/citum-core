@@ -50,6 +50,7 @@ pub fn make_book_multi_author(
         .into_iter()
         .map(|(family, given)| {
             Contributor::StructuredName(StructuredName {
+                sort_as: None,
                 short_name: None,
                 family: MultilingualString::Simple(family.to_string()),
                 given: MultilingualString::Simple(given.to_string()),
@@ -86,6 +87,7 @@ pub fn make_article_multi_author(
         .into_iter()
         .map(|(family, given)| {
             Contributor::StructuredName(StructuredName {
+                sort_as: None,
                 short_name: None,
                 family: MultilingualString::Simple(family.to_string()),
                 given: MultilingualString::Simple(given.to_string()),
@@ -133,6 +135,7 @@ pub fn make_multilingual_book(params: MultilingualBookParams) -> Reference {
     transliterations.insert(
         params.translit_script.to_string(),
         StructuredName {
+            sort_as: None,
             short_name: None,
             family: MultilingualString::Simple(params.translit_family.to_string()),
             given: MultilingualString::Simple(params.translit_given.to_string()),

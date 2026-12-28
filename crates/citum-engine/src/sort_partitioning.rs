@@ -8,7 +8,6 @@ SPDX-FileCopyrightText: © 2023-2026 Bruce D'Arcus and Citum contributors
 use std::cmp::Ordering;
 use std::collections::HashMap;
 
-use citum_schema::grouping::NameSortOrder;
 use citum_schema::locale::Locale;
 use citum_schema::options::{
     BibliographyPartitionKind, BibliographyPartitionMode, BibliographySortPartitioning,
@@ -16,7 +15,7 @@ use citum_schema::options::{
 use unicode_script::{Script, UnicodeScript};
 
 use crate::reference::Reference;
-use crate::sort_support::author_sort_key_opt;
+use crate::sort_support::script_partition_text;
 
 /// Whether partitioning should affect flat bibliography sort order.
 pub(crate) fn should_sort_flat(partitioning: &BibliographySortPartitioning) -> bool {
@@ -149,7 +148,7 @@ fn language_partition_key(reference: &Reference) -> Option<String> {
 }
 
 fn script_partition_key(reference: &Reference, locale: &Locale) -> Option<String> {
-    let sort_key = author_sort_key_opt(reference, NameSortOrder::FamilyGiven, locale, true)?;
+    let sort_key = script_partition_text(reference, locale)?;
     sort_key.chars().find_map(script_code_for_char)
 }
 

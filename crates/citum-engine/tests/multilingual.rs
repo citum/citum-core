@@ -175,6 +175,39 @@ fn test_bibliography_locales_switch_full_entry_layouts() {
 }
 
 #[test]
+fn identical_name_views_render_once_regardless_of_filing_keys() {
+    announce_behavior("Filing keys never cause a repeated original-script name.");
+    let style: Style = serde_yaml::from_str(
+        r#"
+info: {id: name-views, title: Name views}
+options:
+  multilingual: romanized-script-translated
+citation:
+  template:
+    - contributor: author
+      form: long
+"#,
+    )
+    .expect("name pattern style");
+    for original in [
+        "{given: Jane, family: Smith}",
+        "{given: Jane, family: Smith, sort-as: Jane Smith}",
+        "{given: Jane, family: {original: Smith, sort-as: Smyth}}",
+    ] {
+        let reference: InputReference = serde_yaml::from_str(&format!(
+            "class: monograph\ntype: book\nid: smith\nauthor:\n  - original: {original}\n    transliterations:\n      Latn: {{given: Jane, family: Smith}}"
+        ))
+        .expect("multilingual author");
+        let processor =
+            Processor::new(style.clone(), IndexMap::from([("smith".into(), reference)]));
+        let citation = processor
+            .process_citation(&single_item_citation("smith"))
+            .expect("name should render");
+        assert_eq!(citation, "Jane Smith", "{original}");
+    }
+}
+
+#[test]
 fn test_chinese_article_three_part_title() {
     announce_behavior(
         "Chicago: Chinese article renders as romanized + original script + [translation].",
@@ -395,6 +428,7 @@ fn given_gb_t_numeric_style_when_bare_entry_has_no_trailing_field_then_terminal_
         r#type: MonographType::Book,
         title: Some(Title::Single("A Brief History of Time".to_string())),
         author: Some(Contributor::StructuredName(StructuredName {
+            sort_as: None,
             short_name: None,
             family: MultilingualString::Simple("Hawking".to_string()),
             given: MultilingualString::Simple("Stephen".to_string()),

@@ -1671,6 +1671,7 @@ fn make_article_journal_with_detail(
         r#type: SerialComponentType::Article,
         title: Some(Title::Single("Fallback Article".to_string())),
         author: Some(Contributor::StructuredName(StructuredName {
+            sort_as: None,
             short_name: None,
             family: "Doe".into(),
             given: "Jane".into(),
@@ -1821,6 +1822,7 @@ fn make_particle_book(
         title: Some(Title::Single(format!("Title {id}"))),
         container: None,
         author: Some(Contributor::StructuredName(StructuredName {
+            sort_as: None,
             short_name: None,
             family: family.into(),
             given: given.into(),
@@ -5548,6 +5550,7 @@ fn given_grouped_html_bibliography_when_journal_article_rendered_then_container_
             r#type: SerialComponentType::Article,
             title: Some(Title::Single("A Study of Things".to_string())),
             author: Some(Contributor::StructuredName(StructuredName {
+                sort_as: None,
                 short_name: None,
                 family: "Smith".into(),
                 given: "John".into(),
@@ -5608,6 +5611,7 @@ fn given_grouped_html_bibliography_when_title_has_inline_djot_markup_then_markup
             // Title with within-field Djot italic markup
             title: Some(Title::Single("The Role of _in vitro_ Studies".to_string())),
             author: Some(Contributor::StructuredName(StructuredName {
+                sort_as: None,
                 short_name: None,
                 family: "Smith".into(),
                 given: "John".into(),

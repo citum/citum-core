@@ -614,6 +614,11 @@ bibliography:
         processor(style, references).render_bibliography(),
         "Able, A.\n\nZulu, Z."
     );
+    let keyed = references.replace("family: Zulu", "family: Zulu, sort-as: Aaron");
+    assert_eq!(
+        processor(style, &keyed).render_bibliography(),
+        "Zulu, Z.\n\nAble, A."
+    );
 }
 
 #[test]

@@ -24,9 +24,6 @@ sort key order, and automatic transliteration policy of each style.
 Per-name templates, automatic detection of naming conventions, generated
 transliterations and BibLaTeX conversion changes are outside this proposal.
 
-The first implementation covers name representation. Explicit key resolution
-lands in the second implementation PR.
-
 ## Design
 
 ### Recording a name
@@ -115,22 +112,22 @@ reference when the implementation lands.
   family name renders and sorts in full. Organization short forms still work.
 - [x] The native reader and published schema reject a structured name
   missing both parts, including a record containing only `sort-as`.
-- [ ] A plain name with a key round-trips in native bibliography data and the
+- [x] A plain name with a key round-trips in native bibliography data and the
   published schema describes the field.
-- [ ] Given-only and family-only structured names round-trip with the other
+- [x] Given-only and family-only structured names round-trip with the other
   field omitted, with or without `sort-as`. Existing names with empty
   placeholders still load, as do organization and multilingual contributors.
-- [ ] In default ordering, plain and multilingual names, organizations, and
+- [x] In default ordering, plain and multilingual names, organizations, and
   titles with explicit keys file by those keys. Unkeyed references retain
   their original-text ordering.
-- [ ] In romanized ordering, explicit keys win over transliterations. A
+- [x] In romanized ordering, explicit keys win over transliterations. A
   multilingual whole-name key wins over a conflicting key on its original
   name or family name.
-- [ ] Sorting with and without the key produces the expected opposite order
+- [x] Sorting with and without the key produces the expected opposite order
   in representative data. The key remains absent from displayed output.
-- [ ] Co-author ties, merged roles and substitute contributors respect
+- [x] Co-author ties, merged roles and substitute contributors respect
   filing keys while preserving contributor identity.
-- [ ] Bibliography and year-suffix ordering both use the revised policy.
+- [x] Bibliography and year-suffix ordering both use the revised policy.
 
 ## Changelog
 

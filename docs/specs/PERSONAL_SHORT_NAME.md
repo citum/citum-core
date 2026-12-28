@@ -36,7 +36,7 @@ Citation components with effective `form: short` use the supplied name in
 parenthetical and narrative citations. An empty or whitespace-only value
 falls back to the standard short form. Long citations and bibliography
 entries use the structured name. The existing bibliography sort policy can
-use `sort-as` with `options.sorting.multilingual: romanized`.
+use `sort-as` in either default or romanized sorting.
 
 Author–year disambiguation checks the visible short names in each citation
 mode and position. Given-name expansion uses the structured name, including

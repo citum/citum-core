@@ -7,7 +7,7 @@ SPDX-FileCopyrightText: © 2023-2026 Bruce D'Arcus and Citum contributors
 
 use std::cmp::Ordering;
 
-use crate::reference::{FlatName, Reference};
+use crate::reference::Reference;
 use crate::render::djot::Djot;
 use crate::render::format::OutputFormat;
 use citum_schema::grouping::NameSortOrder;
@@ -83,6 +83,7 @@ impl TextCollator {
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub(crate) struct SortKeyOptions {
     mode: SortingMultilingualMode,
+    original_only: bool,
     preferred_transliteration: Option<Vec<String>>,
     preferred_script: Option<String>,
 }
@@ -109,6 +110,7 @@ impl SortKeyOptions {
 
         Self {
             mode,
+            original_only: false,
             preferred_transliteration,
             preferred_script,
         }
@@ -120,7 +122,7 @@ impl SortKeyOptions {
         Self::default()
     }
 
-    /// Return whether romanized hidden keys should be considered.
+    /// Return whether to fall back to transliteration for unkeyed text.
     #[must_use]
     pub(crate) fn is_romanized(&self) -> bool {
         self.mode == SortingMultilingualMode::Romanized
@@ -149,32 +151,14 @@ pub(crate) fn collator_locale_id<'a>(
         .unwrap_or(bibliography_locale.locale.as_str())
 }
 
-/// Build the normalized author sort key using existing fallback rules.
+/// Detect the script from the original credit, before applying filing overrides.
 #[must_use]
-pub(crate) fn author_sort_key_opt(
-    reference: &Reference,
-    name_order: NameSortOrder,
-    locale: &Locale,
-    fallback_to_title: bool,
-) -> Option<String> {
-    author_sort_key_opt_with_options(
-        reference,
-        name_order,
-        locale,
-        fallback_to_title,
-        &SortKeyOptions::uniform(),
-    )
-}
-
-/// Build the normalized author sort key using configured multilingual behavior.
-#[must_use]
-pub(crate) fn author_sort_key_opt_with_options(
-    reference: &Reference,
-    name_order: NameSortOrder,
-    locale: &Locale,
-    fallback_to_title: bool,
-    options: &SortKeyOptions,
-) -> Option<String> {
+pub(crate) fn script_partition_text(reference: &Reference, locale: &Locale) -> Option<String> {
+    let options = &SortKeyOptions {
+        original_only: true,
+        ..Default::default()
+    };
+    let name_order = NameSortOrder::FamilyGiven;
     reference
         .author()
         .and_then(|c| contributor_sort_key(&c, name_order, options))
@@ -185,41 +169,8 @@ pub(crate) fn author_sort_key_opt_with_options(
                 .and_then(|c| contributor_sort_key(&c, name_order, options))
                 .filter(|key| !key.is_empty())
         })
-        .or_else(|| {
-            fallback_to_title.then(|| title_sort_key_with_options(reference, locale, options))
-        })
+        .or_else(|| non_empty_normalized(&title_sort_key_with_options(reference, locale, options)))
         .filter(|key| !key.is_empty())
-}
-
-/// Build a sort key from an already-resolved merged list of names.
-///
-/// Every name in the list is compared, not just the first — including a
-/// literal (organizational) name — so a tie on the first name breaks on the
-/// next co-author instead of falling straight through to an unrelated key
-/// like title, matching citeproc-js's full name-list sort semantics. A
-/// mixed list (e.g. an institutional first author followed by personal
-/// co-authors) is compared name-by-name the same way a list of only
-/// personal names is.
-#[must_use]
-pub(crate) fn flat_names_sort_key(names: &[FlatName], name_order: NameSortOrder) -> Option<String> {
-    names.first()?;
-
-    let mut composite = String::new();
-    for (index, name) in names.iter().enumerate() {
-        if index > 0 {
-            // Separates names in the list; \u{0} already separates
-            // family/given within one name (see compose_family_given_key).
-            composite.push('\u{1}');
-        }
-        if let Some(literal) = non_empty_str(name.literal.as_deref()) {
-            composite.push_str(literal);
-            continue;
-        }
-        let family = non_empty_str(name.family.as_deref()).unwrap_or_default();
-        let given = non_empty_str(name.given.as_deref()).unwrap_or_default();
-        composite.push_str(&compose_family_given_key(family, given, name_order));
-    }
-    non_empty_normalized(&composite)
 }
 
 /// Build the normalized title sort key with configured multilingual behavior.
@@ -264,8 +215,7 @@ pub(crate) fn normalize_sort_text(text: &str) -> String {
 /// A `ContributorList` walks every contributor in the list, not just the
 /// first — a tie on the first contributor breaks on the next one instead of
 /// falling straight through to an unrelated key like title, matching
-/// citeproc-js's full name-list sort semantics (see [`flat_names_sort_key`],
-/// which applies the same rule to the already-flattened name model).
+/// citeproc-js's full name-list sort semantics.
 pub(crate) fn contributor_sort_key(
     contributor: &Contributor,
     name_order: NameSortOrder,
@@ -273,6 +223,12 @@ pub(crate) fn contributor_sort_key(
 ) -> Option<String> {
     let key = match contributor {
         Contributor::SimpleName(name) => multilingual_string_sort_text(&name.name, options),
+        Contributor::StructuredName(name) if options.original_only => {
+            structured_name_original_text(name, name_order)
+        }
+        Contributor::Multilingual(name) if options.original_only => {
+            structured_name_original_text(&name.original, name_order)
+        }
         Contributor::StructuredName(name) => structured_name_sort_text(name, name_order, options),
         Contributor::Multilingual(name) => multilingual_name_sort_text(name, name_order, options),
         Contributor::ContributorList(list) => {
@@ -298,16 +254,17 @@ fn multilingual_name_sort_text(
     name_order: NameSortOrder,
     options: &SortKeyOptions,
 ) -> String {
-    if options.is_romanized() {
-        if let Some(sort_as) = non_empty_str(name.sort_as.as_deref()) {
-            return sort_as.to_string();
-        }
-        if let Some(part_key) = structured_name_sort_as_text(&name.original, name_order) {
-            return part_key.to_string();
-        }
-        if let Some(transliterated) = select_structured_transliteration(name, options) {
-            return structured_name_original_text(transliterated, name_order);
-        }
+    if let Some(key) = non_empty_str(name.sort_as.as_deref())
+        .or_else(|| non_empty_str(name.original.sort_as.as_deref()))
+        .or_else(|| multilingual_string_sort_as_text(&name.original.family))
+    {
+        return key.to_owned();
+    }
+    if options.is_romanized()
+        && multilingual_string_sort_as_text(&name.original.given).is_none()
+        && let Some(transliterated) = select_structured_transliteration(name, options)
+    {
+        return structured_name_original_text(transliterated, name_order);
     }
 
     structured_name_sort_text(&name.original, name_order, options)
@@ -318,6 +275,9 @@ fn structured_name_sort_text(
     name_order: NameSortOrder,
     options: &SortKeyOptions,
 ) -> String {
+    if let Some(key) = non_empty_str(name.sort_as.as_deref()) {
+        return key.to_owned();
+    }
     let family = multilingual_string_sort_text(&name.family, options);
     let given = multilingual_string_sort_text(&name.given, options);
     compose_family_given_key(&family, &given, name_order)
@@ -330,7 +290,7 @@ fn structured_name_original_text(name: &StructuredName, name_order: NameSortOrde
 }
 
 /// Combine a family and given name into a single composite sort key so a tie
-/// on one part is broken by the other, matching [`flat_names_sort_key`].
+/// on one part is broken by the other.
 ///
 /// An empty result (both parts blank) is preserved as an empty string rather
 /// than a bare separator — callers rely on emptiness to fall back to another
@@ -345,14 +305,6 @@ fn compose_family_given_key(family: &str, given: &str, name_order: NameSortOrder
     match name_order {
         NameSortOrder::FamilyGiven => format!("{family}\u{0}{given}"),
         NameSortOrder::GivenFamily => format!("{given}\u{0}{family}"),
-    }
-}
-
-fn structured_name_sort_as_text(name: &StructuredName, name_order: NameSortOrder) -> Option<&str> {
-    match name_order {
-        NameSortOrder::FamilyGiven | NameSortOrder::GivenFamily => {
-            multilingual_string_sort_as_text(&name.family)
-        }
     }
 }
 
@@ -401,13 +353,16 @@ fn multilingual_complex_sort_text(
     complex: &MultilingualComplex,
     options: &SortKeyOptions,
 ) -> String {
-    if options.is_romanized() {
-        if let Some(sort_as) = non_empty_str(complex.sort_as.as_deref()) {
-            return sort_as.to_string();
-        }
-        if let Some(transliteration) = resolve_transliteration(&complex.transliterations, options) {
-            return transliteration.to_string();
-        }
+    if options.original_only {
+        return complex.original.clone();
+    }
+    if let Some(key) = non_empty_str(complex.sort_as.as_deref()) {
+        return key.to_owned();
+    }
+    if options.is_romanized()
+        && let Some(transliteration) = resolve_transliteration(&complex.transliterations, options)
+    {
+        return transliteration.to_owned();
     }
 
     complex.original.clone()
@@ -622,103 +577,30 @@ mod tests {
         assert!(alice < brian, "expected {alice:?} < {brian:?}");
     }
 
-    fn flat_name(family: &str, given: &str) -> FlatName {
-        FlatName {
-            family: Some(family.to_string()),
-            given: Some(given.to_string()),
-            ..Default::default()
-        }
-    }
-
-    /// A single-name list must key identically to `compose_family_given_key`
-    /// — `flat_names_sort_key`'s multi-name walk must not change the
-    /// already-correct single-author case.
-    #[test]
-    fn given_a_single_name_list_when_building_flat_names_sort_key_then_it_matches_compose_family_given_key()
-     {
-        let names = [flat_name("Johnson", "Alice")];
-        let composed = compose_family_given_key("Johnson", "Alice", NameSortOrder::FamilyGiven);
-
-        assert_eq!(
-            flat_names_sort_key(&names, NameSortOrder::FamilyGiven),
-            Some(composed)
+    #[rstest]
+    #[case::empty("[]", None)]
+    #[case::literal("[{name: WHO}]", Some("WHO"))]
+    #[case::single("[{family: Johnson, given: Alice}]", Some("Johnson\u{0}Alice"))]
+    #[case::mixed(
+        "[{name: WHO}, {family: Kumar, given: Priya}]",
+        Some("WHO\u{1}Kumar\u{0}Priya")
+    )]
+    fn contributor_lists_keep_each_name_in_order(
+        #[case] input: &str,
+        #[case] expected: Option<&str>,
+    ) {
+        let contributor: Contributor = serde_yaml::from_str(input).unwrap();
+        let key = contributor_sort_key(
+            &contributor,
+            NameSortOrder::FamilyGiven,
+            &SortKeyOptions::uniform(),
         );
-    }
-
-    /// Regression for csl26-7u16's follow-up finding: `flat_names_sort_key`
-    /// used to read only `names.first()`, so two lists with an identical
-    /// first author (family *and* given) produced the same key and fell
-    /// through to title on ties — even though citeproc-js compares every
-    /// name in the list before falling back. The tie must now break on the
-    /// second author.
-    #[test]
-    fn given_two_name_lists_sharing_an_identical_first_author_when_building_flat_names_sort_key_then_second_author_breaks_the_tie()
-     {
-        let kumar_second = [flat_name("Smith", "John"), flat_name("Kumar", "Priya")];
-        let nguyen_second = [flat_name("Smith", "John"), flat_name("Nguyen", "Bao")];
-
-        let kumar_key = flat_names_sort_key(&kumar_second, NameSortOrder::FamilyGiven).unwrap();
-        let nguyen_key = flat_names_sort_key(&nguyen_second, NameSortOrder::FamilyGiven).unwrap();
-
-        assert!(
-            kumar_key < nguyen_key,
-            "expected {kumar_key:?} < {nguyen_key:?} (Kumar before Nguyen on second author)"
-        );
-    }
-
-    fn flat_literal(literal: &str) -> FlatName {
-        FlatName {
-            literal: Some(literal.to_string()),
-            ..Default::default()
-        }
-    }
-
-    /// A mixed list — an institutional (literal) first author followed by
-    /// personal co-authors — is compared name-by-name the same way a
-    /// personal-only list is. Two references sharing the same institutional
-    /// first author must break the tie on their second, personal co-author
-    /// instead of tying completely and falling through to title (the same
-    /// bug this fix closes for personal-only lists).
-    #[test]
-    fn given_two_name_lists_sharing_an_identical_literal_first_name_when_building_flat_names_sort_key_then_second_name_breaks_the_tie()
-     {
-        let kumar_second = [
-            flat_literal("World Health Organization"),
-            flat_name("Kumar", "Priya"),
-        ];
-        let nguyen_second = [
-            flat_literal("World Health Organization"),
-            flat_name("Nguyen", "Bao"),
-        ];
-
-        let kumar_key = flat_names_sort_key(&kumar_second, NameSortOrder::FamilyGiven).unwrap();
-        let nguyen_key = flat_names_sort_key(&nguyen_second, NameSortOrder::FamilyGiven).unwrap();
-
-        assert!(
-            kumar_key < nguyen_key,
-            "expected {kumar_key:?} < {nguyen_key:?} (Kumar before Nguyen on second name)"
-        );
-    }
-
-    /// A single-element list whose only name is literal still keys on just
-    /// that literal — unchanged from before this fix.
-    #[test]
-    fn given_a_single_literal_name_when_building_flat_names_sort_key_then_it_matches_the_literal() {
-        let names = [flat_literal("World Health Organization")];
-
-        assert_eq!(
-            flat_names_sort_key(&names, NameSortOrder::FamilyGiven),
-            Some("World Health Organization".to_string())
-        );
-    }
-
-    #[test]
-    fn given_an_empty_name_list_when_building_flat_names_sort_key_then_result_is_none() {
-        assert_eq!(flat_names_sort_key(&[], NameSortOrder::FamilyGiven), None);
+        assert_eq!(key.as_deref(), expected);
     }
 
     fn structured_contributor(family: &str, given: &str) -> Contributor {
         Contributor::StructuredName(StructuredName {
+            sort_as: None,
             short_name: None,
             family: MultilingualString::Simple(family.to_string()),
             given: MultilingualString::Simple(given.to_string()),
@@ -728,12 +610,7 @@ mod tests {
         })
     }
 
-    /// `contributor_sort_key`'s `ContributorList` branch has the same
-    /// first-only bug `flat_names_sort_key` had (csl26-7u16 follow-up) —
-    /// it is a separate code path (schema `Contributor` values, not the
-    /// already-flattened `FlatName` model) reached via
-    /// `extract_author_sort_key_opt`'s substitute-resolution branch. A tie
-    /// on the first contributor must break on the second.
+    /// A tie on the first contributor must break on the second (csl26-7u16).
     #[test]
     fn given_two_contributor_lists_sharing_an_identical_first_contributor_when_building_contributor_sort_key_then_second_contributor_breaks_the_tie()
      {

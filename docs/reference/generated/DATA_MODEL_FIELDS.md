@@ -560,6 +560,7 @@ A personal name with a given name, family name, or both.
 |---|---|---|---|
 | `given` | MultilingualString |  | The contributor's given name. |
 | `family` | MultilingualString |  | The contributor's family name. |
+| `sort-as` | string |  | Complete filing key for this contributor, used only for sorting. |
 | `short-name` | string |  | Optional name to render in short-form citations. |
 | `suffix` | string |  | A name suffix such as Jr. or III. |
 | `dropping-particle` | string |  | A particle omitted when the family name appears alone. |

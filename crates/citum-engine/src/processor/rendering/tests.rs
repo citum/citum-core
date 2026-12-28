@@ -1690,6 +1690,7 @@ mod fallback_chain_disamb_suffix {
             r#type: MonographType::Book,
             title: Some(Title::Single(format!("Title {id}"))),
             author: Some(Contributor::StructuredName(StructuredName {
+                sort_as: None,
                 short_name: None,
                 family: MultilingualString::Simple(family.to_string()),
                 given: MultilingualString::Simple(String::new()),
@@ -2124,6 +2125,7 @@ date-fallback:
             r#type: MonographType::Book,
             title: Some(Title::Single("Annotated copyright".to_string())),
             author: Some(Contributor::StructuredName(StructuredName {
+                sort_as: None,
                 short_name: None,
                 family: MultilingualString::Simple("Anon".to_string()),
                 given: MultilingualString::Simple(String::new()),

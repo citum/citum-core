@@ -100,6 +100,12 @@ pub struct StructuredName {
         serde(default, skip_serializing_if = "empty_part")
     )]
     pub family: MultilingualString,
+    /// Complete filing key for this contributor, used only for sorting.
+    #[cfg_attr(
+        any(feature = "schema", feature = "bindings"),
+        serde(skip_serializing_if = "Option::is_none")
+    )]
+    pub sort_as: Option<String>,
     /// Optional name to render in short-form citations.
     #[cfg_attr(
         any(feature = "schema", feature = "bindings"),
@@ -139,6 +145,8 @@ struct NameParts<M, S> {
     #[serde(skip_serializing_if = "Option::is_none")]
     family: Option<M>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    sort_as: Option<S>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     short_name: Option<S>,
     #[serde(skip_serializing_if = "Option::is_none")]
     suffix: Option<S>,
@@ -156,6 +164,7 @@ impl Serialize for StructuredName {
         NameParts {
             given,
             family,
+            sort_as: self.sort_as.as_deref(),
             short_name: self.short_name.as_deref(),
             suffix: self.suffix.as_deref(),
             dropping_particle: self.dropping_particle.as_deref(),
@@ -175,6 +184,7 @@ impl<'de> Deserialize<'de> for StructuredName {
         Ok(Self {
             given: parts.given.unwrap_or_default(),
             family: parts.family.unwrap_or_default(),
+            sort_as: parts.sort_as,
             short_name: parts.short_name,
             suffix: parts.suffix,
             dropping_particle: parts.dropping_particle,
