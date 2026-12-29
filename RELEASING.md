@@ -8,7 +8,7 @@ are marked explicitly.
 
 | Channel | Format | Audience |
 |---|---|---|
-| **crates.io** | 12 published crates (see list below) | Rust developers (`cargo install citum`, library users) |
+| **crates.io** | 13 published crates (see list below) | Rust developers (`cargo install citum`, library users) |
 | **JSR** | `@citum/engine` WASM + TypeScript package | JavaScript, TypeScript, Deno, and browser integrations |
 | **GitHub Releases** | Cross-platform tarballs + `SHA256SUMS` + `install.sh` | End-users (`curl ... \| sh`), distro packagers |
 
@@ -16,7 +16,7 @@ Out of scope for now (deliberately): Homebrew tap, npm wrapper, Docker
 image. Each can be added later as an additional job that consumes the
 GitHub Release artifacts or WASM package already produced.
 
-### Published crates (12)
+### Published crates (13)
 
 | Order | Crate | Notes |
 |---|---|---|
@@ -26,12 +26,13 @@ GitHub Release artifacts or WASM package already produced.
 | 4 | `citum-schema-data` | Bibliographic data schema |
 | 5 | `citum-schema-style` | Style schema |
 | 6 | `citum-schema` | Facade re-exporting `-data` + `-style` |
-| 7 | `citum-engine` | Core citation processor |
-| 8 | `citum-io` | I/O + format conversion |
-| 9 | `citum_store` | Style + reference storage |
-| 10 | `citum-migrate` | CSL 1.0 → Citum migration |
-| 11 | `citum-server` | JSON-RPC server (binary: `citum-server`) |
-| 12 | `citum` | CLI (binary: `citum`) |
+| 7 | `citum-refs` | Reference data loading and parsing |
+| 8 | `citum-engine` | Core citation processor |
+| 9 | `citum-io` | I/O + format conversion |
+| 10 | `citum_store` | Style + reference storage |
+| 11 | `citum-migrate` | CSL 1.0 → Citum migration |
+| 12 | `citum-server` | JSON-RPC server (binary: `citum-server`) |
+| 13 | `citum` | CLI (binary: `citum`) |
 
 Publish order matters because each crate's dependents need it
 available on crates.io. `scripts/publish-crates.sh` enforces the
@@ -54,12 +55,12 @@ The release is automated end-to-end. Day-to-day, the work is:
    the `auto-tag` job, which pushes `v<x.y.z>` (and `schema-v<x.y.z>`
    when the schema changed). The tag push fans out to:
 
-   - `build` (~10–15 min, parallel matrix across 4 targets)
+   - `build` (~10–15 min, parallel matrix across five targets)
    - `release` (~1 min, gated on `build`) — creates the GitHub Release
      with tarballs + `SHA256SUMS` + `install.sh`
    - `publish-crates` (~5 min, gated on `build`) — runs
      `scripts/publish-crates.sh` against `CARGO_REGISTRY_TOKEN`
-   - `publish-jsr` (~5 min, gated on `build`) — builds the WASM/TypeScript
+   - `publish-jsr` (~5 min, runs independently) — builds the WASM/TypeScript
      package and publishes `@citum/engine` to JSR using GitHub OIDC
 
 4. **Verify** (described in [§ Post-release verification](#post-release-verification)).
@@ -68,10 +69,10 @@ The release is automated end-to-end. Day-to-day, the work is:
 
 | Job | Trigger | Time | Notes |
 |---|---|---|---|
-| `build` | `push: tags: ["v*"]` | ~15 min | Matrix: x86_64-musl, aarch64-musl, aarch64-darwin, x86_64-windows. Uses `cross` for aarch64-musl. |
+| `build` | `push: tags: ["v*"]` | ~15 min | x86_64-musl, aarch64-musl, x86_64-gnu, aarch64-darwin, and x86_64-windows. Uses `cross` for aarch64-musl. |
 | `release` | `needs: build` | ~1 min | Aggregates per-target `.sha256` into one `SHA256SUMS`; uploads tarballs + `install.sh` to GitHub Release. |
 | `publish-crates` | `needs: build` | ~5 min | Idempotent; safe to re-run from the Actions UI. |
-| `publish-jsr` | `needs: build` | ~5 min | Uses JSR trusted publishing via GitHub OIDC; no JSR token secret. |
+| `publish-jsr` | `push: tags: ["v*"]` | ~5 min | Uses JSR trusted publishing via GitHub OIDC. |
 
 The pre-existing `detect` / `release-pr` / `auto-tag` jobs are gated
 on `pull_request` events and don't fire on tag push — there's no
@@ -148,14 +149,14 @@ cargo install citum-server --locked
    ```sh
    for c in citum-edtf citum-resolver-api csl-legacy \
             citum-schema-data citum-schema-style citum-schema \
-            citum-engine citum-io citum_store \
+            citum-refs citum-engine citum-io citum_store \
             citum-migrate citum-server citum; do
      cargo owner --add github:citum:cargo-release "$c"
    done
    ```
 
 7. **Rotate the token.** Generate a fresh crates.io
-   token scoped to just those 12 crate names (no `publish-new` —
+   token scoped to just those 13 crate names (no `publish-new` —
    they all exist now), replace the GitHub secret, and revoke the
    original wide-scope token.
 
@@ -179,13 +180,38 @@ cargo install citum-server --locked
 
 ## Recovery
 
+If a release build fails or GitHub cancels it before a runner picks it up,
+re-run that job in the original tag workflow. GitHub reuses the successful
+builds and runs the dependent publishing jobs.
+
+```sh
+gh run rerun --repo citum/citum-core --job <job-id>
+```
+
+If the original run can no longer be retried, dispatch the **Release** workflow
+from `main` with `command=recover-release` and `release_ref` set to the existing
+`vX.Y.Z` tag. The workflow resolves that tag to a commit, rebuilds all five
+targets, then publishes the GitHub Release and crates.io packages. JSR has its
+own `publish-jsr` command.
+
+```sh
+gh workflow run release.yml --repo citum/citum-core --ref main \
+  -f command=recover-release -f release_ref=v0.86.0
+```
+
+If the GitHub Release already exists, use `command=publish-crates` with the
+same `release_ref` to recover crates.io only. The full build matrix is required
+for either command. Verify the GitHub Release has the five tarballs,
+`SHA256SUMS`, and `install.sh`. Verify that each crate in the publisher's list
+is available on crates.io at the release version.
+
 | Failure | Recovery |
 |---|---|
 | `publish-crates` partial fail | Re-run the job from the Actions UI. The script's idempotency check skips already-published versions. |
 | `publish-jsr` fail before publish | Fix the package build or JSR trusted-publishing settings, then re-run the job from the Actions UI. |
 | Bad release tarball | `gh release delete v<x.y.z> --cleanup-tag`, fix the issue, re-tag and let the workflow re-run. |
 | Bad crate published | `cargo yank --version <x.y.z> <crate>`. **Cannot un-yank with the same version**; bump to the next version and re-publish. |
-| Tag pushed before workflow updated | Delete the tag locally (`git tag -d v<x.y.z>`) and on remote (`git push origin :refs/tags/v<x.y.z>`); fix workflow; re-push. |
+| Tag pushed before workflow updated | Land the workflow fix on `main`, then dispatch `recover-release` for the existing tag. |
 
 ## Locally dry-run a publish
 
