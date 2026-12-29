@@ -15,10 +15,11 @@ on:
         type: choice
         options:
           - release-pr
+          - recover-release
           - publish-crates
           - publish-jsr
       release_ref:
-        description: "Release tag to recover (required for publish-crates, e.g. v0.75.0)"
+        description: "Existing release tag for recover-release or publish-crates (e.g. v0.86.0)"
         required: false
         type: string
 
@@ -390,14 +391,53 @@ jobs:
           fi
 
   # ── Step 4: Build cross-platform binaries for a tag or recovery ───
-  # Tag pushes and manual crates.io recovery both run the full build matrix
-  # before publishing. Each matrix job builds citum + citum-server for its
-  # target and uploads the tarball + SHA256 as job artifacts. The `release`
-  # job aggregates them only for tag-push releases.
-  build:
+  # Resolve manual recovery tags before starting the matrix so every job uses
+  # the same commit. Tag pushes already carry the commit SHA in the event.
+  release-source:
     if: |
       (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) ||
-      (github.event_name == 'workflow_dispatch' && inputs.command == 'publish-crates')
+      (github.event_name == 'workflow_dispatch' &&
+       (inputs.command == 'recover-release' || inputs.command == 'publish-crates'))
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.resolve.outputs.tag }}
+      sha: ${{ steps.resolve.outputs.sha }}
+    steps:
+      - name: Resolve release source
+        id: resolve
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          EVENT_TAG: ${{ github.ref_name }}
+          EVENT_SHA: ${{ github.sha }}
+          COMMAND: ${{ inputs.command }}
+          RELEASE_REF: ${{ inputs.release_ref }}
+        run: |
+          set -euo pipefail
+          if [[ "$EVENT" == "push" ]]; then
+            tag="$EVENT_TAG"
+            sha="$EVENT_SHA"
+          else
+            tag="$RELEASE_REF"
+            if [[ "$COMMAND" == "recover-release" ]]; then
+              if [[ ! "$tag" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+                echo "::error::recover-release requires release_ref in vX.Y.Z format (e.g. v0.86.0)."
+                exit 1
+              fi
+            elif [[ "$tag" != v[0-9]* ]] || ! git check-ref-format "refs/tags/$tag"; then
+              echo "::error::publish-crates requires release_ref to be a v* tag."
+              exit 1
+            fi
+            if ! sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/refs/tags/$tag" --jq .sha) ||
+                [[ ! "$sha" =~ ^[0-9a-f]{40}$ ]]; then
+              echo "::error::Could not resolve release_ref to a commit from an existing tag."
+              exit 1
+            fi
+          fi
+          printf 'tag=%s\nsha=%s\n' "$tag" "$sha" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: release-source
     strategy:
       fail-fast: false
       matrix:
@@ -427,26 +467,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6
         with:
           persist-credentials: false
-          ref: ${{ inputs.release_ref || github.ref }}
-
-      - name: Validate recovery tag
-        if: github.event_name == 'workflow_dispatch' && inputs.command == 'publish-crates'
-        shell: bash
-        env:
-          RELEASE_REF: ${{ inputs.release_ref }}
-        run: |
-          case "$RELEASE_REF" in
-            v[0-9]*) ;;
-            *) echo "publish-crates requires release_ref to be a v* tag" >&2; exit 1 ;;
-          esac
-          if ! git rev-parse -q --verify "refs/tags/${RELEASE_REF}" >/dev/null; then
-            echo "release_ref ${RELEASE_REF} is not a tag in this checkout" >&2
-            exit 1
-          fi
-          if [ "$(git describe --exact-match --tags HEAD)" != "$RELEASE_REF" ]; then
-            echo "checkout does not resolve to ${RELEASE_REF}" >&2
-            exit 1
-          fi
+          ref: ${{ needs.release-source.outputs.sha }}
 
       - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1  # stable
         with:
@@ -471,7 +492,7 @@ jobs:
         env:
           USE_CROSS: ${{ matrix.use_cross }}
           TARGET: ${{ matrix.target }}
-          REF_NAME: ${{ inputs.release_ref || github.ref_name }}
+          REF_NAME: ${{ needs.release-source.outputs.tag }}
         run: bash scripts/release-binary.sh "$TARGET" "$REF_NAME"
 
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f  # v6
@@ -481,8 +502,10 @@ jobs:
 
   # ── Step 5: Create the GitHub Release with all artifacts ──────────
   release:
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
-    needs: build
+    if: |
+      (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) ||
+      (github.event_name == 'workflow_dispatch' && inputs.command == 'recover-release')
+    needs: [release-source, build]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -490,6 +513,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6
         with:
           persist-credentials: false
+          ref: ${{ needs.release-source.outputs.sha }}
 
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131  # v7
         with:
@@ -514,9 +538,13 @@ jobs:
       - name: Create release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ needs.release-source.outputs.tag }}
         run: |
           set -euo pipefail
+          if gh release view "$TAG" --json tagName >/dev/null 2>&1; then
+            echo "::error::A GitHub Release already exists for $TAG. Use publish-crates for crates.io recovery."
+            exit 1
+          fi
           VERSION="${TAG#v}"
           awk "/^## \[${VERSION}\]/{found=1; next} found && /^## \[/{exit} found{print}" \
             CHANGELOG.md > /tmp/release-notes.md
@@ -529,7 +557,7 @@ jobs:
             release-artifacts/install.sh
 
   # ── Step 6: Publish to crates.io ──────────────────────────────────
-  # `needs: build` so cross-platform compilation is the strongest
+  # Require the build matrix so cross-platform compilation is the strongest
   # pre-publish signal: `cargo publish` is irreversible apart from
   # `yank`, so we treat "won't compile on Windows" as a blocker.
   # The script is idempotent — re-running after partial failure
@@ -537,14 +565,15 @@ jobs:
   publish-crates:
     if: |
       (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) ||
-      (github.event_name == 'workflow_dispatch' && inputs.command == 'publish-crates')
-    needs: build
+      (github.event_name == 'workflow_dispatch' &&
+       (inputs.command == 'recover-release' || inputs.command == 'publish-crates'))
+    needs: [release-source, build]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6
         with:
           persist-credentials: false
-          ref: ${{ inputs.release_ref || github.ref }}
+          ref: ${{ needs.release-source.outputs.sha }}
 
       - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1  # stable
 

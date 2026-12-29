@@ -10,6 +10,7 @@ import re
 import subprocess
 import tarfile
 import tempfile
+import textwrap
 import unittest
 from pathlib import Path
 
@@ -129,6 +130,7 @@ class ReleaseWorkflowTests(unittest.TestCase):
         )
 
     def test_release_workflow_has_manual_publish_recovery_commands(self) -> None:
+        self.assertIn("- recover-release", self.workflow)
         self.assertIn("- publish-jsr", self.workflow)
         self.assertIn("- publish-crates", self.workflow)
 
@@ -233,33 +235,131 @@ class ReleaseWorkflowTests(unittest.TestCase):
         self.assertIn("node scripts/test-jsr-package-browser.mjs", block)
         self.assertIn("run: ./scripts/validate-registry-catalog.sh", block)
 
-    def test_manual_crates_publish_recovery_runs_the_build_gate(self) -> None:
-        """Manual crates.io recovery must retain the release build gate."""
-        build = re.search(
-            r"\n  build:\n(?P<block>.*?)(?=\n  [a-zA-Z0-9_-]+:|\Z)",
+    def release_job(self, name: str) -> str:
+        match = re.search(
+            rf"^  {re.escape(name)}:\n(.*?)(?=^  [\w-]+:|\Z)",
             self.workflow,
-            flags=re.DOTALL,
+            flags=re.MULTILINE | re.DOTALL,
         )
-        publish = re.search(
-            r"\n  publish-crates:\n(?P<block>.*?)(?=\n  [a-zA-Z0-9_-]+:|\Z)",
-            self.workflow,
-            flags=re.DOTALL,
+        self.assertIsNotNone(match, f"{name} job not found")
+        assert match is not None
+        return match.group(1)
+
+    def test_recovery_publishers_require_the_full_matrix_and_checkout_one_commit(self) -> None:
+        build = self.release_job("build")
+        self.assertIn("needs: release-source", build)
+        self.assertIn("REF_NAME: ${{ needs.release-source.outputs.tag }}", build)
+        targets = re.findall(r"^\s+- target: (\S+)$", build, re.MULTILINE)
+        self.assertCountEqual(
+            targets,
+            [
+                "x86_64-unknown-linux-musl",
+                "aarch64-unknown-linux-musl",
+                "x86_64-unknown-linux-gnu",
+                "aarch64-apple-darwin",
+                "x86_64-pc-windows-msvc",
+            ],
         )
-        self.assertIsNotNone(build)
-        self.assertIsNotNone(publish)
-        assert build is not None
-        assert publish is not None
-        self.assertIn("inputs.command == 'publish-crates'", build.group("block"))
-        self.assertIn("inputs.command == 'publish-crates'", publish.group("block"))
-        self.assertIn("needs: build", publish.group("block"))
-        self.assertIn("release_ref", self.workflow)
-        self.assertIn("publish-crates requires release_ref", build.group("block"))
-        self.assertIn("ref: ${{ inputs.release_ref || github.ref }}", build.group("block"))
-        self.assertIn("ref: ${{ inputs.release_ref || github.ref }}", publish.group("block"))
-        self.assertRegex(
-            build.group("block"),
-            r"- name: Validate recovery tag[\s\S]*?shell: bash",
-            "Tag validation must use Bash on the Windows build matrix entry.",
+
+        release = self.release_job("release")
+        self.assertIn("TAG: ${{ needs.release-source.outputs.tag }}", release)
+        self.assertIn("--verify-tag", release)
+
+        for name in ("build", "release", "publish-crates"):
+            with self.subTest(job=name):
+                job = self.release_job(name)
+                self.assertIn("ref: ${{ needs.release-source.outputs.sha }}", job)
+                if name != "build":
+                    self.assertIn("needs: [release-source, build]", job)
+
+    def test_dispatch_commands_gate_the_expected_publishers(self) -> None:
+        for name, commands in {
+            "release-source": {"recover-release", "publish-crates"},
+            "release": {"recover-release"},
+            "publish-crates": {"recover-release", "publish-crates"},
+            "publish-jsr": {"publish-jsr"},
+        }.items():
+            with self.subTest(job=name):
+                job = self.release_job(name)
+                condition = re.search(r"^    if: \|\n((?:^      .*\n)+)", job, re.MULTILINE)
+                self.assertIsNotNone(condition)
+                assert condition is not None
+                self.assertIn("startsWith(github.ref, 'refs/tags/v')", condition.group(1))
+                self.assertEqual(
+                    set(re.findall(r"inputs.command == '([^']+)'", condition.group(1))),
+                    commands,
+                )
+
+    def test_recovery_resolves_an_existing_tag_once_and_rejects_invalid_input(self) -> None:
+        source = self.release_job("release-source")
+        script = textwrap.dedent(source.split("        run: |\n", 1)[1])
+        sha = "309bb982116caf14a00909e758ec4f00b8f5f739"
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            gh = root / "gh"
+            gh.write_text(
+                '#!/bin/bash\nprintf "%s\\n" "$@" >> "$GH_CALLS"\n'
+                '[[ "$2" == "repos/citum/citum-core/commits/refs/tags/v0.86.0" ]] || exit 1\n'
+                f'printf "%s\\n" {sha}\n',
+                encoding="utf-8",
+            )
+            gh.chmod(0o755)
+            for tag, expected_calls, valid in (
+                ("", False, False),
+                ("main", False, False),
+                ("v0.86.0-rc.1", False, False),
+                ("v00.86.0", False, False),
+                ("v0.86.1", True, False),
+                ("v0.86.0", True, True),
+            ):
+                with self.subTest(tag=tag):
+                    calls = root / "calls"
+                    output = root / "output"
+                    calls.unlink(missing_ok=True)
+                    output.unlink(missing_ok=True)
+                    result = subprocess.run(
+                        ["bash", "-c", script],
+                        env={
+                            **os.environ,
+                            "PATH": f"{root}{os.pathsep}{os.environ['PATH']}",
+                            "EVENT": "workflow_dispatch",
+                            "COMMAND": "recover-release",
+                            "RELEASE_REF": tag,
+                            "GITHUB_REPOSITORY": "citum/citum-core",
+                            "GITHUB_OUTPUT": str(output),
+                            "GH_CALLS": str(calls),
+                        },
+                        capture_output=True,
+                        text=True,
+                    )
+                    self.assertEqual(result.returncode, 0 if valid else 1, result.stdout)
+                    self.assertEqual(calls.exists(), expected_calls)
+                    if expected_calls:
+                        self.assertEqual(
+                            calls.read_text().splitlines(),
+                            ["api", f"repos/citum/citum-core/commits/refs/tags/{tag}", "--jq", ".sha"],
+                        )
+                    if valid:
+                        self.assertEqual(output.read_text(), f"tag={tag}\nsha={sha}\n")
+                    else:
+                        self.assertFalse(output.exists())
+
+    def test_existing_github_release_stops_before_creating_or_uploading(self) -> None:
+        release = self.release_job("release")
+        script = textwrap.dedent(
+            release.split("      - name: Create release\n", 1)[1].split("        run: |\n", 1)[1]
+        )
+        mock_gh = 'gh() { [[ "$*" == "release view v0.86.0 --json tagName" ]]; }\n'
+        result = subprocess.run(
+            ["bash", "-c", mock_gh + script],
+            env={**os.environ, "TAG": "v0.86.0"},
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(
+            result.stdout.strip(),
+            "::error::A GitHub Release already exists for v0.86.0. Use publish-crates for crates.io recovery.",
         )
 
     def test_release_binary_matrix_drops_intel_macos_but_keeps_windows(self) -> None:
