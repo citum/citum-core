@@ -144,6 +144,7 @@ note. The `—` marker in the Tests column means no targeted test exists yet.
 | [`CALENDAR_DATE_ANNOTATIONS.md`](./CALENDAR_DATE_ANNOTATIONS.md) — EDTF dates with an optional, style-controlled opaque note | Active | `crates/citum-schema-data/src/reference/date.rs`, `crates/citum-engine/tests/date_annotations.rs` |
 | [`NUMBERING_SEMANTICS.md`](./NUMBERING_SEMANTICS.md) — canonical semantics for numbering, report, and part fields | Active | `metadata.rs` |
 | [`ARCHIVAL_UNPUBLISHED_SUPPORT.md`](./ARCHIVAL_UNPUBLISHED_SUPPORT.md) — ArchiveInfo and EprintInfo first-class source support | Active | `metadata.rs` |
+| [`ACADEMIC_PROVENANCE.md`](./ACADEMIC_PROVENANCE.md) — dissertation and habilitation notes for published books | Draft | — |
 | [`ORIGINAL_PUBLICATION_RELATION_SUPPORT.md`](./ORIGINAL_PUBLICATION_RELATION_SUPPORT.md) — universal original publication metadata support across all types | Active | `metadata.rs` |
 | [`STRONG_DOMAIN_TYPES_PHASE1.md`](./STRONG_DOMAIN_TYPES_PHASE1.md) — replacing primitive String aliases with dedicated domain types | Active | `crates/citum-schema/tests/` |
 
