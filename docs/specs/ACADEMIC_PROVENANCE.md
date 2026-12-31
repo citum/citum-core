@@ -2,8 +2,6 @@
 
 **Status:** Draft
 
-**Version:** 1.0
-
 **Date:** 2026-12-31
 
 **Related:** [csl26-ifug](../../.beans/csl26-ifug--support-academic-provenance-for-published-monograp.md) · [Original publication relations](./ORIGINAL_PUBLICATION_RELATION_SUPPORT.md)
@@ -22,9 +20,11 @@ the same work was also a doctoral dissertation at Goethe University Frankfurt
 in 2024. *Zugl.* abbreviates *zugleich* (“also”). German cataloguers call
 this kind of note a *Hochschulschriftenvermerk*.
 
-Can we record those facts once and let each style decide where, or whether,
-to print them? **All YAML below is provisional.** Citum does not yet support
-the proposed `thesis` property or style component.
+The central question is what the note tells us about the book. Does it
+record an academic qualification attached to this publication? Or does it
+refer to a separate thesis that readers could look up and cite? Both cases
+may occur. **The choice of data model is open.** All YAML below illustrates
+possible designs for discussion.
 
 ## Questions for reviewers
 
@@ -39,8 +39,9 @@ entry paired with a citation to the same book.
    award of the degree fall in different years?
 4. How do you distinguish a book that also served as a dissertation from a
    substantially revised version? What wording do you use for each?
-5. Would you prefer to link to a separate thesis record? When would you
-   have enough information to create one?
+5. Can you share a case where the thesis has its own title, catalogue
+   entry or identifier, and one where the printed note is all you have?
+   Would you ever cite both versions in the same document?
 6. Which other additions to a title need a general-purpose field? For a
    Festschrift, for example, what appears on the title page and what does
    the style add?
@@ -57,33 +58,16 @@ or names the person honoured. A style-supplied description of that occasion
 is a separate question. This proposal leaves Festschrift metadata, general
 title additions and the existing title structure unchanged.
 
-## Design
+## Requirements
 
-### Record the academic details on the book
-
-Add an optional `thesis` object to the book record. This excerpt contains
-the fields relevant to the example.
-
-```yaml
-type: book
-title:
-  main: Die deutsche Rechtsordnung
-  sub: Eine historische Untersuchung
-issued: 2026
-thesis:
-  type: doctoral
-  institution: Goethe-Universität Frankfurt
-  place: Frankfurt am Main
-  year: 2024
-```
-
-Use `thesis.type` to select the label, initially `doctoral` or `habilitation`.
-Record the institution, its location and the academic year when known.
-The place may differ from the publisher's city. Keep the year independent
-of `issued`, even when only one date is available. The choice of academic
-event for `year` is open for review.
-
-### Let the style place the note
+- Keep the book's publication date and city separate from the academic year
+  and university location. Never fill in one from the other.
+- Let someone record just the details printed in the book, even without a
+  separate thesis title or identifier.
+- Preserve the distinction between “also a dissertation” and “based on a
+  dissertation”. A style needs that distinction to choose accurate wording.
+- Let a style put the note after the title or at the end of the entry,
+  abbreviate it, or omit it independently in citations and bibliographies.
 
 These are alternative renderings of the same data. The English example
 assumes an English name is available for the institution. Otherwise keep
@@ -96,17 +80,95 @@ the supplied name.
 | English bibliography | [Originally a doctoral dissertation, Goethe University Frankfurt, 2024] |
 | Short citation | Omitted |
 
-In this proposed template excerpt the bibliography puts the note immediately
-after the title, outside the title's italics. The short citation requests
-only the author and short title.
+## Design
+
+Each of the following alternatives records the Frankfurt example. The book
+title and author are omitted for brevity. The examples use 2024 for the
+academic year, leaving open which academic event it represents.
+
+### A. Record an academic qualification on the book
+
+```yaml
+type: book
+issued: 2026
+academic:
+  qualification: doctoral
+  institution: Goethe-Universität Frankfurt
+  place: Frankfurt am Main
+  year: 2024
+```
+
+This fits a book whose only evidence is a printed note. It gives the year
+and institution their own meanings. If the thesis also has its own title,
+identifier or edition, this object offers no way to point to that record.
+
+### B. Give the book a dedicated link to a thesis
+
+```yaml
+type: book
+issued: 2026
+thesis:
+  type: thesis
+  genre: phd-thesis
+  publisher:
+    name: Goethe-Universität Frankfurt
+    place: Frankfurt am Main
+  issued: 2024
+```
+
+Citum's [work relations](./GENERALIZED_RELATIONAL_CONTAINER_MODEL.md)
+allow a short record inside another record, as above, or a reference by ID
+such as `thesis: mueller2024`. A separate record can carry its own title
+and be cited independently. The link names the kind of work but leaves
+ambiguous whether the book reproduces or revises it.
+
+### C. Name the relationship between the works
+
+```yaml
+type: book
+issued: 2026
+relations:
+  also-submitted-as:
+    type: thesis
+    genre: phd-thesis
+    publisher:
+      name: Goethe-Universität Frankfurt
+      place: Frankfurt am Main
+    issued: 2024
+```
+
+Here the relationship supplies the reason for printing *Zugl.*. For a
+reworked book, `based-on` could point to the very same thesis and call for
+different wording. This approach asks the person entering the data to
+choose a relationship. What evidence would justify that choice if the
+publisher only mentions a dissertation in passing?
+
+Both B and C reuse the institution and date fields found in [Citum thesis
+records](../../examples/chicago-note-converted.yaml). If the university
+published the thesis a year after the examination, its `issued` date alone
+cannot express both dates. Such examples would help establish whether a
+separate academic date is needed.
+
+### How a style could use a related work
+
+This provisional example uses C. Inside `relation`, the style reads the
+thesis's details. Outside it, the style reads the book's. The bibliography
+puts the note after the italicized title. The short citation omits it.
 
 ```yaml
 bibliography:
   template:
     - title: primary
       emph: true
-    - thesis: [institution, year]
-      form: long
+    - relation: also-submitted-as
+      template:
+        - group:
+            - variable: genre
+            - variable: publisher
+          delimiter: " "
+        - date: issued
+          form: year
+      delimiter: ", "
       prefix: " ["
       suffix: "]"
 citation:
@@ -118,30 +180,20 @@ citation:
       prefix: ", "
 ```
 
-The proposed `thesis` component selects the details to include. The locale
-supplies the wording and punctuation within the note for each type and form.
-For example, the long German doctoral form starts with *Zugl. Dissertation*.
-For the abbreviated example a style could put this component at the end of
-the entry, after the publication details.
+Here the proposed component supplies the localized relationship label
+(*Zugl.* in German) before the first available detail, inside the brackets.
+The genre supplies *Dissertation*. For the abbreviated example a style
+could request the short genre, use the university's city and move the group
+to the end of the entry. Missing details leave no extra punctuation.
 
-```yaml
-- thesis: [place, year]
-  form: short
-  prefix: " ("
-  suffix: ")"
-```
+The same idea could let a style select the publisher and year of an
+original edition with `relation: original`. B could use `relation: thesis`
+if the meaning of that link were defined. A would need a way to format
+the book's own academic fields. [Separate design work](../../.beans/csl26-km38--generalized-associative-relationships-and-relation.md)
+covers these rendering questions. Reviewers can comment on the examples
+without choosing a template syntax.
 
-Omit missing details and their separators. With no year the first example
-ends in *Frankfurt]*. With no thesis object, omit the entire component,
-including its space and brackets. A style can also request it in a full note.
-
-### Alternatives
-
-We recommend the compact object because a cataloguer may have only the
-printed note. A typed link to a thesis would be useful when it has its own
-title, identifier or catalogue record. Citum's [`WorkRelation`](../../crates/citum-schema-data/src/reference/mod.rs)
-can hold an embedded work or point to one by ID. We welcome examples where
-that extra record would make data entry or reuse easier.
+### Limits of existing fields
 
 Using `original` would expose the academic year as an original publication
 date. Putting the note in a subtitle would subject it to title casing and
@@ -170,15 +222,17 @@ Three precedents inform the proposal. They describe different practices.
 The following checks apply to a future implementation.
 
 - [ ] The book retains both years. An author–date citation uses 2026.
+- [ ] A style omits *Zugl.* when the source says only “based on a thesis”.
 - [ ] A style can request localized long and abbreviated labels for both
       doctoral dissertations and habilitation theses.
 - [ ] The same record supports both German placements above, an English
       note and a short citation without the note.
-- [ ] Omitting a place, institution, year or the entire object leaves no
+- [ ] Omitting a place, institution, year or the entire note leaves no
       stray spaces, separators or empty brackets.
-- [ ] Adding the object leaves title casing, sort order and short titles
+- [ ] Adding academic details leaves title casing, sort order and short titles
       unchanged. Direct citations of a thesis continue to work as before.
 
 ## Changelog
 
-- 2026-12-31 · v1.0 · Initial draft for community review.
+- 2026-12-31 · Opened the choice of data model and compared three alternatives.
+- 2026-12-31 · Initial draft for community review.
