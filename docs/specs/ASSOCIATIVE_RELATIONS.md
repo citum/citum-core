@@ -4,7 +4,7 @@
 
 **Date:** 2026-12-31
 
-**Related:** csl26-km38 · [Academic provenance discussion](https://github.com/citum/citum-core/pull/1361) · [Relational container model](./GENERALIZED_RELATIONAL_CONTAINER_MODEL.md) · [Original publication support](./ORIGINAL_PUBLICATION_RELATION_SUPPORT.md)
+**Related:** [csl26-km38](../../.beans/csl26-km38--generalized-associative-relationships-and-relation.md) · [Academic provenance discussion](https://github.com/citum/citum-core/pull/1361) · [Relational container model](./GENERALIZED_RELATIONAL_CONTAINER_MODEL.md) · [Original publication support](./ORIGINAL_PUBLICATION_RELATION_SUPPORT.md)
 
 ## Purpose
 
@@ -160,12 +160,13 @@ Here `also-submitted-as` and `based-on` are candidate names. A dedicated
 both. If the book simply records an academic qualification, there may be
 no second work to link. That case could use metadata on the book.
 
-A style should be able to request localized wording explicitly. For
-example, a proposed `label: short` on `relation: also-submitted-as` could
-select *Zugl.* in German. The target's genre supplies *Dissertation*.
-Print the label only with a nonempty result. Keep punctuation and placement
-under style control. The academic draft illustrates an automatic label.
-Which default better serves styles that print only a date or title?
+By default a relation prints only the selected fields. A style can request
+a localized relationship label with `label: short` or `label: long`.
+For example, `label: short` on `relation: also-submitted-as` selects
+*Zugl.* in German. The target's genre supplies *Dissertation*.
+Print the label once before the first nonempty result, inside any outer
+affixes. Omit it when every target is empty. A style that requests only
+the original year gets the year alone.
 
 ## Implementation notes
 
@@ -188,8 +189,8 @@ Which default better serves styles that print only a date or title?
    A complete entry and the source records would help.
 2. Do you need to interleave roles, or to attach information to a specific
    link? Which details belong to the link and which to the work?
-3. Should a relationship label require an explicit request? How should a
-   label change when it introduces several works?
+3. Does the proposed opt-in label work for your style? How should a label
+   change when it introduces several works?
 4. Can a review's target order differ between the bibliography and a note?
    Is preserving the supplied order sufficient?
 
