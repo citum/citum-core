@@ -138,6 +138,7 @@ note. The `—` marker in the Tests column means no targeted test exists yet.
 | [`TYPED_TITLE_MAPPING.md`](./TYPED_TITLE_MAPPING.md) — normalized reference-type keys and closed title-rendering categories | Active | `crates/citum-schema-style/src/tests.rs`, `citum-engine::render::component` |
 | [`INPUT_REFERENCE_CLASS_DISCRIMINATOR.md`](./INPUT_REFERENCE_CLASS_DISCRIMINATOR.md) — discriminated union for reference-class dispatch | Active | `crates/citum-schema/tests/` |
 | [`CSL_TYPE_CONVERSION_CONTRACT.md`](./CSL_TYPE_CONVERSION_CONTRACT.md) — CSL 1.0.2 type vocabulary, routing closure, and note-override validation | Active | `crates/citum-schema-data/src/reference/conversion/contract_tests.rs` |
+| [`ASSOCIATIVE_RELATIONS.md`](./ASSOCIATIVE_RELATIONS.md) — rendering related works and comparing ways to record links | Draft | — |
 | [`GENERALIZED_RELATIONAL_CONTAINER_MODEL.md`](./GENERALIZED_RELATIONAL_CONTAINER_MODEL.md) — recursive relational container model replacing flat variables | Active | `metadata.rs` |
 | [`DATE_MODEL.md`](./DATE_MODEL.md) — refined date model for created vs. issued distinction | Active | `metadata.rs` |
 | [`EDTF_DATE_RANGE_FORMATTING.md`](./EDTF_DATE_RANGE_FORMATTING.md) — style-configurable condensed EDTF year ranges | Active | `date.rs`, `metadata.rs` |

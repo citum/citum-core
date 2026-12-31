@@ -4,7 +4,7 @@
 
 **Date:** 2026-12-31
 
-**Related:** [csl26-ifug](../../.beans/csl26-ifug--support-academic-provenance-for-published-monograp.md) · [Original publication relations](./ORIGINAL_PUBLICATION_RELATION_SUPPORT.md)
+**Related:** [csl26-ifug](../../.beans/csl26-ifug--support-academic-provenance-for-published-monograp.md) · [Associative relationships and relational templates](./ASSOCIATIVE_RELATIONS.md) · [Original publication relations](./ORIGINAL_PUBLICATION_RELATION_SUPPORT.md)
 
 ## Purpose
 
@@ -161,6 +161,7 @@ bibliography:
     - title: primary
       emph: true
     - relation: also-submitted-as
+      label: short
       template:
         - group:
             - variable: genre
@@ -180,17 +181,17 @@ citation:
       prefix: ", "
 ```
 
-Here the proposed component supplies the localized relationship label
-(*Zugl.* in German) before the first available detail, inside the brackets.
-The genre supplies *Dissertation*. For the abbreviated example a style
+Here `label: short` requests the German abbreviation *Zugl.* inside the
+brackets. Omitting `label` leaves just the selected details. The genre
+supplies *Dissertation* independently. For the abbreviated example a style
 could request the short genre, use the university's city and move the group
 to the end of the entry. Missing details leave no extra punctuation.
 
 The same idea could let a style select the publisher and year of an
 original edition with `relation: original`. B could use `relation: thesis`
 if the meaning of that link were defined. A would need a way to format
-the book's own academic fields. [Separate design work](../../.beans/csl26-km38--generalized-associative-relationships-and-relation.md)
-covers these rendering questions. Reviewers can comment on the examples
+the book's own academic fields. The [relational template proposal](./ASSOCIATIVE_RELATIONS.md#4-test-the-boundary-with-academic-provenance)
+explains label selection. Reviewers can comment on the examples
 without choosing a template syntax.
 
 ### Limits of existing fields
